@@ -5,90 +5,541 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0">
     <title>HSL Hallinta</title>
 
-    <link rel="manifest" href="js/manifest.json">
+    <link rel="manifest" href="/js/manifest.json">
     <meta name="theme-color" content="#ffffff">
-    <link rel="apple-touch-icon" sizes="180x180" href="images/icon-180.png">
-    <link rel="icon" type="image/png" sizes="64x64" href="images/favicon-64.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
-    <link rel="stylesheet" href="css/index.css">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/icon-180.png">
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/favicon-64.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png">
+
+    <!-- Premium Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <style>
-        .hidden { display: none !important; }
-        .login-box { background: #111; border: 1px solid #222; border-radius: 20px; padding: 30px 25px; max-width: 380px; margin: 40px auto; text-align: center; }
-        .login-box h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 20px; color: #fff; }
-        .login-input { width: 100%; padding: 14px 16px; margin-bottom: 12px; border-radius: 12px; border: 1px solid #333; background: #0a0a0a; color: #fff; font-size: 15px; font-family: inherit; outline: none; box-sizing: border-box; }
-        .login-input:focus { border-color: #007ac9; }
-        .login-btn { width: 100%; padding: 14px; border-radius: 14px; border: none; background: #007ac9; color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit; }
-        .login-error { color: #ef4444; font-size: 13px; margin-top: 12px; padding: 10px; background: rgba(239, 68, 68, 0.1); border-radius: 10px; display: none; }
-        .login-error.show { display: block; }
-        .admin-section { background: #111; border: 1px solid #222; border-radius: 20px; padding: 25px; margin-bottom: 18px; }
-        .admin-section h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; color: #fff; }
-        .action-btn { width: 100%; padding: 14px; border-radius: 14px; border: none; font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit; display: block; text-align: center; text-decoration: none; box-sizing: border-box; }
-        .action-btn.primary { background: #22c55e; color: #fff; }
-        .action-btn.blue { background: #3b82f6; color: #fff; }
-        .action-btn.red { background: #330000; color: #ef4444; border: 1px solid #ef4444; }
-        .announcement-input { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid #333; background: #0a0a0a; color: #fff; font-size: 15px; font-family: inherit; outline: none; min-height: 100px; resize: vertical; box-sizing: border-box; margin-bottom: 12px; }
-        .user-info { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 12px; margin-bottom: 20px; }
-        .user-info .dot { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 10px #22c55e; }
-        .user-info span { font-size: 13px; color: #22c55e; font-weight: 600; word-break: break-all; }
-        .status-msg { padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-top: 12px; display: none; }
-        .status-msg.show { display: block; }
-        .status-msg.success { background: rgba(34, 197, 94, 0.15); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.3); }
-        .status-msg.error { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+        :root {
+            --accent: #007ac9;
+            --accent-glow: rgba(0, 122, 201, 0.45);
+            --bg-deep: #07090e;
+            --bg-card: rgba(16, 22, 36, 0.75);
+            --border-glass: rgba(255, 255, 255, 0.09);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --text-muted: #64748b;
+            --radius-card: 20px;
+            --radius-btn: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Ambient Dynamic Background Mesh */
+        .ambient-mesh {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .mesh-orb-1 {
+            position: absolute;
+            top: -120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 550px;
+            height: 400px;
+            background: radial-gradient(circle, var(--accent-glow) 0%, rgba(7, 9, 14, 0) 70%);
+            opacity: 0.85;
+        }
+        .mesh-orb-2 {
+            position: absolute;
+            bottom: 60px;
+            right: -100px;
+            width: 380px;
+            height: 380px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+            opacity: 0.6;
+        }
+
+        .admin-wrap {
+            width: 100%;
+            max-width: 460px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 1;
+            padding: 16px;
+            padding-top: calc(14px + env(safe-area-inset-top, 0px));
+            gap: 14px;
+        }
+
+        /* ============ HEADER ============ */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            background: rgba(7, 9, 14, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-glass);
+            margin: -16px -16px 6px -16px;
+            padding: 12px 18px;
+        }
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .back-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            transition: all 0.2s ease;
+        }
+        .back-nav-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .nav-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.01em;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ============ CARDS ============ */
+        .admin-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-card);
+            padding: 20px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .admin-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .admin-card h2 {
+            font-size: 15px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .admin-card p {
+            font-size: 12px;
+            color: var(--text-dim);
+            line-height: 1.45;
+        }
+
+        /* ============ LOGIN SECTION ============ */
+        .login-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-card);
+            padding: 30px 22px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            text-align: center;
+        }
+        .login-badge {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            background: rgba(0, 122, 201, 0.15);
+            border: 1px solid rgba(0, 122, 201, 0.3);
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 4px auto;
+            box-shadow: 0 4px 16px var(--accent-glow);
+        }
+        .login-box h2 {
+            font-size: 18px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.02em;
+        }
+        .login-box p {
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-top: -8px;
+            margin-bottom: 6px;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .login-input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: var(--radius-btn);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.35);
+            color: #fff;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+        .login-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-glow);
+            background: rgba(0, 0, 0, 0.5);
+        }
+        .login-input::placeholder {
+            color: var(--text-muted);
+        }
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: var(--radius-btn);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: linear-gradient(135deg, var(--accent) 0%, #005f9e 100%);
+            color: #fff;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 4px 20px var(--accent-glow);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .login-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px var(--accent-glow);
+        }
+        .login-btn:active {
+            transform: scale(0.97);
+        }
+        .login-error {
+            color: #f87171;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 12px 14px;
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            border-radius: 12px;
+            display: none;
+            text-align: left;
+            line-height: 1.4;
+        }
+        .login-error.show {
+            display: block;
+        }
+
+        /* ============ AUTHENTICATED USER BAR ============ */
+        .user-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(52, 211, 153, 0.25);
+            border-radius: 14px;
+            margin-bottom: 2px;
+        }
+        .user-info-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .user-info .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 10px #10b981;
+            flex-shrink: 0;
+        }
+        .user-info-label {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .user-info-sub {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #34d399;
+        }
+        .user-info span#userEmail {
+            font-size: 13px;
+            color: #f8fafc;
+            font-weight: 700;
+            word-break: break-all;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* ============ ACTION BUTTONS ============ */
+        .action-btn {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: var(--radius-btn);
+            border: 1px solid transparent;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
+            text-decoration: none;
+            box-sizing: border-box;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .action-btn:active {
+            transform: scale(0.97);
+        }
+        .action-btn.primary {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-color: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+        }
+        .action-btn.primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 22px rgba(16, 185, 129, 0.45);
+        }
+        .action-btn.blue {
+            background: linear-gradient(135deg, var(--accent) 0%, #005f9e 100%);
+            border-color: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            box-shadow: 0 4px 16px var(--accent-glow);
+        }
+        .action-btn.blue:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 22px var(--accent-glow);
+        }
+        .action-btn.red {
+            background: rgba(45, 14, 18, 0.65);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: #f87171;
+            font-size: 13px;
+        }
+        .action-btn.red:hover {
+            background: rgba(65, 18, 24, 0.85);
+            border-color: rgba(239, 68, 68, 0.5);
+            color: #fff;
+        }
+
+        /* Announcement Textarea */
+        .announcement-input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: var(--radius-btn);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.35);
+            color: #fff;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            min-height: 110px;
+            resize: vertical;
+            line-height: 1.5;
+            transition: all 0.2s ease;
+        }
+        .announcement-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-glow);
+            background: rgba(0, 0, 0, 0.5);
+        }
+        .announcement-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Status Messages */
+        .status-msg {
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            display: none;
+            line-height: 1.4;
+            border: 1px solid transparent;
+        }
+        .status-msg.show {
+            display: block;
+        }
+        .status-msg.success {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border-color: rgba(52, 211, 153, 0.3);
+        }
+        .status-msg.error {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border-color: rgba(248, 113, 113, 0.3);
+        }
+
+        /* SVG icon helper */
+        .icon {
+            width: 15px;
+            height: 15px;
+            stroke-width: 2.2;
+            flex-shrink: 0;
+        }
     </style>
 </head>
 
 <body>
-    <header>
-      <nav>
-        <a href="index.html" style="display: contents; text-decoration: none; color: inherit">
-          <h1 class="ostalippu">← Takaisin</h1>
-        </a>
-        <h1 class="lippusi">Hallinta</h1>
-        <hr>
-      </nav>
-    </header>
+    <!-- Ambient Dynamic Background -->
+    <div class="ambient-mesh">
+        <div class="mesh-orb-1"></div>
+        <div class="mesh-orb-2"></div>
+    </div>
 
-    <main class="scroll-area">
-      <div class="settings">
+    <div class="admin-wrap">
+        <!-- Sticky Navigation Header -->
+        <header>
+            <nav>
+                <a href="index.html" class="back-nav-btn">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Takaisin</span>
+                </a>
+                <span class="nav-title">Hallinta</span>
+            </nav>
+        </header>
 
+        <!-- Login Section (shown when unauthenticated) -->
         <section class="login-box" id="loginSection">
-          <h2>🔐 Admin kirjautuminen</h2>
-          <input type="email" id="adminEmail" class="login-input" placeholder="Sähköposti" autocomplete="username">
-          <input type="password" id="adminPassword" class="login-input" placeholder="Salasana" autocomplete="current-password">
-          <button id="loginBtn" class="login-btn">Kirjaudu sisään</button>
-          <div class="login-error" id="loginError"></div>
+            <div class="login-badge">
+                <svg style="width: 24px; height: 24px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+            </div>
+            <h2>Admin-kirjautuminen</h2>
+            <p>Kirjaudu sisään hallinnoidaksesi tiedotteita ja asetuksia.</p>
+
+            <div class="input-group">
+                <input type="email" id="adminEmail" class="login-input" placeholder="Sähköpostiosoite" autocomplete="username">
+                <input type="password" id="adminPassword" class="login-input" placeholder="Salasana" autocomplete="current-password">
+                <button type="button" id="loginBtn" class="login-btn">
+                    <span>Kirjaudu sisään</span>
+                </button>
+            </div>
+
+            <div class="login-error" id="loginError"></div>
         </section>
 
-        <div id="adminPanel" class="hidden">
-          <div class="user-info">
-            <div class="dot"></div>
-            <span id="userEmail">Kirjautunut</span>
-          </div>
+        <!-- Admin Panel (shown when authenticated) -->
+        <div id="adminPanel" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+            <!-- Authenticated User Status Card -->
+            <div class="user-info">
+                <div class="user-info-left">
+                    <div class="dot"></div>
+                    <div class="user-info-label">
+                        <span class="user-info-sub">Kirjautunut ylläpitäjä</span>
+                        <span id="userEmail">Käyttäjä</span>
+                    </div>
+                </div>
+            </div>
 
-          <!-- VAIHDA PÄIVÄNVÄRI -->
-          <section class="admin-section">
-            <h2>🎨 Päivän väri</h2>
-            <a href="https://pvvarihsl.pages.dev" target="_blank" class="action-btn primary" style="margin-bottom: 0;">
-              🎨 Vaihda päivänväri täältä
-            </a>
-          </section>
+            <!-- Day Color Management Section -->
+            <section class="admin-card">
+                <div class="admin-card-header">
+                    <h2>
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 2a7 7 0 0 0 0 14c1.66 0 3-1.34 3-3 0-.78-.3-1.48-.78-2"/>
+                        </svg>
+                        <span>Päivän väri</span>
+                    </h2>
+                </div>
+                <p>Hallitse lipun päivänväriä suoraan Firebase-ohjauspaneelista.</p>
+                <a href="https://pvvarihsl.pages.dev" target="_blank" rel="noopener noreferrer" class="action-btn primary">
+                    <span>Vaihda päivänväri täältä</span>
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </a>
+            </section>
 
-          <!-- TIEDOTTEET -->
-          <section class="admin-section">
-            <h2>📢 Tiedotteet</h2>
-            <textarea id="announcementText" class="announcement-input" placeholder="Kirjoita tiedote..."></textarea>
-            <button id="saveAnnouncementBtn" class="action-btn blue">📤 Lähetä tiedote</button>
-            <div class="status-msg" id="announcementStatus"></div>
-          </section>
+            <!-- Announcements Management Section -->
+            <section class="admin-card">
+                <div class="admin-card-header">
+                    <h2>
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/>
+                        </svg>
+                        <span>Tiedotteet</span>
+                    </h2>
+                </div>
+                <p>Kirjoita reaaliaikainen tiedote, joka näkyy välittömästi kaikille käyttäjille etusivulla.</p>
+                <textarea id="announcementText" class="announcement-input" placeholder="Kirjoita uusi tiedote tähän..."></textarea>
+                <button type="button" id="saveAnnouncementBtn" class="action-btn blue">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <line x1="22" y1="2" x2="11" y2="13"/>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                    </svg>
+                    <span>Lähetä tiedote</span>
+                </button>
+                <div class="status-msg" id="announcementStatus"></div>
+            </section>
 
-          <section class="admin-section">
-            <button id="logoutBtn" class="action-btn red">🚪 Kirjaudu ulos</button>
-          </section>
+            <!-- Logout Section -->
+            <section class="admin-card">
+                <button type="button" id="logoutBtn" class="action-btn red">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Kirjaudu ulos</span>
+                </button>
+            </section>
         </div>
-
-      </div>
-    </main>
+    </div>
 
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
@@ -170,7 +621,7 @@
       document.getElementById("saveAnnouncementBtn").addEventListener("click", async () => {
         const text = document.getElementById("announcementText").value.trim();
         if (!text) {
-          showStatus(announcementStatus, "⚠️ Kirjoita tiedote!", "error");
+          showStatus(announcementStatus, "Kirjoita tiedote!", "error");
           return;
         }
         try {
@@ -180,10 +631,10 @@
             timestamp: timestamp,
             admin: auth.currentUser?.email || "admin"
           });
-          showStatus(announcementStatus, "✅ Lähetetty!", "success");
+          showStatus(announcementStatus, "Tiedote lähetetty onnistuneesti!", "success");
           document.getElementById("announcementText").value = "";
         } catch (error) {
-          showStatus(announcementStatus, "❌ Virhe: " + error.message, "error");
+          showStatus(announcementStatus, "Virhe lähetyksessä: " + error.message, "error");
         }
       });
 
