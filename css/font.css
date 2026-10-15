@@ -1,0 +1,101 @@
+.gotham_medium,
+.gotham_book,
+.gotham_light,
+.gotham_bold,
+.gotham_narrow_medium {
+  font-weight: normal;
+  font-style: normal;
+  font-synthesis: none;
+}
+
+@font-face {
+  font-family: "Medium";
+  src: url("../fonts/gothamrnd_medium.otf") format("opentype");
+}
+
+@font-face {
+  font-family: "Book";
+  src: url("../fonts/gothamrnd_book.otf") format("opentype");
+}
+
+@font-face {
+  font-family: "Light";
+  src: url("../fonts/gothamrnd_light.otf") format("opentype");
+}
+
+@font-face {
+  font-family: "Bold";
+  src: url("../fonts/gothamrnd_bold.otf") format("opentype");
+}
+
+@font-face {
+  font-family: "Narrow Medium";
+  src: url("../fonts/GothamXNarrowMedium.otf") format("opentype");
+}
+
+
+.gotham_medium {
+  font-family: "Medium", sans-serif;
+}
+
+.gotham_book {
+  font-family: "Book", sans-serif;
+}
+
+.gotham_bold {
+  font-family: "Bold", sans-serif;
+}
+
+.gotham_narrow_medium {
+  font-family: "Narrow Medium", sans-serif;
+}
+
+.gotham_light {
+  font-family: "Light", sans-serif;
+}
+
+
+.roboto_thin {
+  font-family: "Roboto", sans-serif;
+  font-weight: 100;
+}
+
+.roboto_light {
+  font-family: "Roboto", sans-serif;
+  font-weight: 300;
+}
+
+.roboto_regular {
+  font-family: "Roboto", sans-serif;
+  font-weight: 400;
+}
+
+.roboto_medium {
+  font-family: "Roboto", sans-serif;
+  font-weight: 500;
+}
+
+.roboto_bold {
+  font-family: "Roboto", sans-serif;
+  font-weight: 700;
+}
+
+.roboto_black {
+  font-family: "Roboto", sans-serif;
+  font-weight: 900;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+button,
+a,
+input,
+textarea {
+  letter-spacing: -0.6px;
+}

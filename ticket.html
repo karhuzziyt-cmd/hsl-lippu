@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0">
+    <title>HSL Lippu</title>
+
+    <link rel="manifest" href="js/manifest.json">
+    <meta name="theme-color" content="#ffffff">
+
+    <!-- PWA Android -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="HSL Lippu">
+
+    <!-- PWA iOS -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="HSL Lippu">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/icon-180.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="images/icon-180.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="images/icon-180.png">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="64x64" href="images/favicon-64.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="images/icon-512.png">
+
+    <link rel="stylesheet" href="css/ticket.css">
+
+    <style>
+        /* ============ ANDROID: header nousee, myös harmaa palkki ============ */
+        body.platform-android header {
+            padding-top: env(safe-area-inset-top, 0px);
+            background: #fff;
+            margin-top: -8px;
+        }
+        body.platform-android header nav {
+            background: #fff;
+            padding-bottom: 0;
+            margin-bottom: -4px;
+        }
+        body.platform-android header nav hr {
+            margin-top: -2px;
+            margin-bottom: 0;
+        }
+        body.platform-android .scroll-area {
+            margin-top: 0;
+            padding-top: 4px;
+        }
+        body.platform-android .ticket:first-child {
+            margin-top: 4px;
+        }
+        body.platform-android .bottom-nav {
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            background: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+      (function() {
+        const platform = localStorage.getItem("platform");
+        if (platform === "android") {
+          document.body.classList.add("platform-android");
+        } else if (platform === "ios") {
+          document.body.classList.add("platform-ios");
+        }
+      })();
+    </script>
+
+    <header>
+      <nav>
+        <a href="/" style="display: contents; text-decoration: none; color: inherit">
+          <h1 class="ostalippu">Osta lippu</h1>
+        </a>
+        <h1 class="lippusi">Lippusi</h1>
+        <hr>
+      </nav>
+    </header>
+
+    <main class="scroll-area">
+      <div id="ticketsContainer"></div>
+
+      <div class="new-ticket">
+        <p>Tarvitsetko lipun myös kaverille?</p>
+        <button type="button" onclick="window.location.href='index.html'">Osta uusi lippu</button>
+        <hr>
+      </div>
+
+      <div class="ticket-history">
+        <p>Aiemmat lippuostosi</p>
+        <h1>
+          Ostohistoria
+          <img src="images/caret.svg" alt="">
+        </h1>
+      </div>
+      <div class="empty"></div>
+    </main>
+
+    <div class="bottom-nav">
+      <div class="nav-item">
+        <span class="nav-icon koti"></span>
+        <p>KOTI</p>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon liput"></span>
+        <p class="liput-nav">LIPUT</p>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon reittiopas"></span>
+        <p>REITTIOPAS</p>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon lisaa"></span>
+        <p>LISÄÄ</p>
+      </div>
+    </div>
+
+    <script>
+      // ---------- shared + per-ticket settings ----------
+      const ticketColor = localStorage.getItem("ticketColor") || "Blue";
+      const ZONES = ["AB", "ABC", "ABCD", "ABCDE", "BC", "BCD", "BCDE", "CD", "CDE", "DE"];
+
+      // ==========================================
+      //  LUE KAIKKI LIPUT — ei poisteta mitään
+      // ==========================================
+      let tickets;
+      try {
+        tickets = JSON.parse(localStorage.getItem("tickets"));
+        if (!Array.isArray(tickets) || tickets.length === 0) throw new Error();
+        tickets = tickets.map((ticket) => ({
+          ageGroup: ticket.ageGroup === "Child" ? "Child" : "Adult",
+          zone: ZONES.includes(ticket.zone) ? ticket.zone : "AB",
+          type: ticket.type === "season" ? "season" : "single",
+          purchaseTime: ticket.purchaseTime || null,
+          qrRandom1: ticket.qrRandom1 || null,
+          qrRandom2: ticket.qrRandom2 || null
+        }));
+      } catch {
+        tickets = [{ ageGroup: localStorage.getItem("ageGroup") || "Adult", zone: "AB", type: "single", purchaseTime: null, qrRandom1: null, qrRandom2: null }];
+      }
+
+      const colors = {
+        Blue: "#007AC9",
+        LightBlue: "#01B9E3",
+        Yellow: "#FED100",
+        Orange: "#FF6319",
+        Pink: "#F89DD0",
+        Red: "#D90349",
+        Purple: "#8C4798",
+        Green: "#00985F",
+        Lime: "#64BE1E"
+      };
+
+      // ==========================================
+      //  QR-KUVA: käytä customQr jos tallennettu
+      // ==========================================
+      function getQrImageSrc() {
+        const custom = localStorage.getItem("customQr");
+        return custom ? custom : "images/qr.png";
+      }
+
+      // ---------- JOKAISELLE LIPULLE OMA PYSYVÄ AIKA ----------
+      function ensureTicketQRData(ticket) {
+        if (!ticket.purchaseTime) {
+          const now = new Date();
+          const hours = String(now.getHours()).padStart(2, "0");
+          const minutes = String(now.getMinutes()).padStart(2, "0");
+          ticket.purchaseTime = hours + minutes;
+        }
+        if (!ticket.qrRandom1) {
+          let r = "";
+          for (let i = 0; i < 2; i++) r += Math.floor(Math.random() * 10);
+          ticket.qrRandom1 = r;
+        }
+        if (!ticket.qrRandom2) {
+          let r = "";
+          for (let i = 0; i < 8; i++) r += Math.floor(Math.random() * 10);
+          ticket.qrRandom2 = r;
+        }
+      }
+
+      tickets.forEach(ensureTicketQRData);
+      localStorage.setItem("tickets", JSON.stringify(tickets));
+
+      function generateQR1(ticket) {
+        return ticket.purchaseTime + ticket.qrRandom1;
+      }
+
+      function generateQR2(ticket) {
+        return ticket.qrRandom2;
+      }
+
+      // ---------- KAUSILIPUN VOIMASSAOLO ----------
+      function getSeasonExpiry() {
+        let saved = localStorage.getItem("seasonExpiry");
+        if (saved && /^\d{4}-\d{2}-\d{2}$/.test(saved)) return saved;
+
+        const now = new Date();
+        now.setDate(now.getDate() + 30);
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, "0");
+        const day = String(now.getDate()).padStart(2, "0");
+        const expiry = `${year}-${month}-${day}`;
+        localStorage.setItem("seasonExpiry", expiry);
+        return expiry;
+      }
+
+      function formatSeasonDate(isoDate) {
+        const [year, month, day] = isoDate.split("-");
+        return `${day}.${month}.${year}`;
+      }
+
+      // Builds one .ticket block
+      function createTicketElement(ticket) {
+        const el = document.createElement("div");
+        el.className = "ticket";
+
+        const isSeason = ticket.type === "season";
+        const typeLabel = isSeason ? "KAUSILIPPU - 30 vrk" : "KERTALIPPU";
+        const typeImage = isSeason ? "images/calendar.svg" : "images/single.svg";
+        const qrSrc = getQrImageSrc();
+
+        el.innerHTML = `
+          <div class="qr">
+            <img class="qr-code" src="${qrSrc}" alt="QR-koodi">
+
+            <p class="qr">
+              <span class="qr1">${generateQR1(ticket)}</span>
+              <span class="qr2">${generateQR2(ticket)}</span>
+            </p>
+
+            <hr>
+          </div>
+
+          <div class="ticket-type">
+            <img src="${typeImage}" alt="">
+            <h1>${typeLabel}</h1>
+            <hr>
+          </div>
+
+          <div class="ticket-info">
+            <p class="voimassa">Voimassa</p>
+
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 100 100"
+            >
+              <circle cx="50" cy="50" r="50" fill="#64BE1E"></circle>
+            </svg>
+
+            <h1 class="voimassa js-valid-until">xx:xx asti</h1>
+
+            <p class="asiakasryhmä js-age-label">Asiakasryhmä</p>
+            <h1 class="asiakasryhmä js-age-value">Lapsi 7-17v</h1>
+
+            <img class="js-child-icon" src="images/child.svg" alt="">
+          </div>
+
+          <div class="spinner">
+            <img class="spinner js-spinner" src="images/newspinner.svg" alt="">
+
+            <h1 class="js-travel-zone-text zone-text-2">AB</h1>
+            <div class="area">
+              <img class="info" src="images/info.svg" alt="">
+              <h2>Matkustusalue</h2>
+            </div>
+          </div>
+        `;
+        return el;
+      }
+
+      const ticketsContainer = document.getElementById("ticketsContainer");
+
+      // ==========================================
+      //  NÄYTÄ KAIKKI LIPUT
+      // ==========================================
+      tickets.forEach((ticket) => {
+        const el = createTicketElement(ticket);
+        ticketsContainer.appendChild(el);
+
+        const ageValue = el.querySelector(".js-age-value");
+        const ageLabel = el.querySelector(".js-age-label");
+        const childIcon = el.querySelector(".js-child-icon");
+
+        if (ticket.ageGroup === "Adult") {
+          ageValue.textContent = "Aikuinen";
+          childIcon.style.display = "none";
+          ageLabel.style.right = "8.22cqw";
+          ageValue.style.right = "8.22cqw";
+        } else {
+          ageValue.textContent = "Lapsi 7-17v";
+          childIcon.style.display = "block";
+          ageLabel.style.right = "13.7cqw";
+          ageValue.style.right = "13.7cqw";
+        }
+
+        const zone = ZONES.includes(ticket.zone) ? ticket.zone : "AB";
+        const zoneText = el.querySelector(".js-travel-zone-text");
+        zoneText.textContent = zone;
+        zoneText.dataset.zone = zone;
+        zoneText.className = `js-travel-zone-text zone-text-${zone.length}`;
+
+        el.querySelector(".js-spinner").style.background = `linear-gradient(to right, ${colors[ticketColor]} 50%, transparent 50%)`;
+
+        if (ticket.type === "season") {
+          const expiryDate = getSeasonExpiry();
+          const formatted = formatSeasonDate(expiryDate);
+          const validEl = el.querySelector(".js-valid-until");
+          validEl.textContent = `${formatted} asti`;
+          validEl.dataset.season = "true";
+        }
+      });
+
+      // ---------- validity countdown (vain kertalipuille) ----------
+      let expiry = new Date();
+      expiry.setMinutes(expiry.getMinutes() + 79);
+
+      function updateValidity() {
+        const now = new Date();
+
+        while (now >= expiry) {
+          expiry.setMinutes(expiry.getMinutes() + 60);
+        }
+
+        const hours = String(expiry.getHours()).padStart(2, "0");
+        const minutes = String(expiry.getMinutes()).padStart(2, "0");
+        const text = `${hours}:${minutes} asti`;
+
+        document.querySelectorAll(".js-valid-until").forEach((elm) => {
+          if (elm.dataset.season === "true") return;
+          elm.textContent = text;
+        });
+      }
+
+      updateValidity();
+      setInterval(updateValidity, 1000);
+    </script>
+
+    <!-- SERVICE WORKER + PWA -->
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("sw.js").catch(() => {});
+        });
+      }
+
+      let deferredPrompt = null;
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        console.log("📱 PWA asennettavissa (Android)");
+      });
+
+      window.addEventListener("appinstalled", () => {
+        console.log("✅ PWA asennettu!");
+        deferredPrompt = null;
+      });
+
+      function isIOS() {
+        return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      }
+      function isStandalone() {
+        return window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+      }
+      if (isIOS() && !isStandalone()) {
+        console.log("📱 iOS: Lisää aloitusnäytölle Safarin jakovalikosta");
+      }
+    </script>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        function makeOstaLippuClickable() {
+          const allElements = document.querySelectorAll('*');
+
+          allElements.forEach(el => {
+            if (el.children.length === 0 && el.textContent.trim() === "Osta lippu") {
+              el.style.cursor = "pointer";
+              el.style.textDecoration = "none";
+
+              if (!el.dataset.clickBound) {
+                el.dataset.clickBound = "true";
+                el.addEventListener('click', function(e) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  window.location.href = "index.html";
+                });
+              }
+
+              const parent = el.closest('a') || el.closest('div');
+              if (parent && !parent.dataset.clickBound) {
+                parent.dataset.clickBound = "true";
+                parent.style.cursor = "pointer";
+                parent.addEventListener('click', function(e) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  window.location.href = "index.html";
+                });
+              }
+            }
+          });
+        }
+
+        makeOstaLippuClickable();
+
+        const observer = new MutationObserver(makeOstaLippuClickable);
+        observer.observe(document.body, {
+          childList: true,
+          subtree: true
+        });
+      });
+    </script>
+</body>
+</html>

@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0">
+    <title>HSL Lippu</title>
+
+    <link rel="manifest" href="js/manifest.json">
+    <meta name="theme-color" content="#ffffff">
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="HSL Lippu">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="HSL Lippu">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/icon-180.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="images/icon-180.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="images/icon-180.png">
+
+    <link rel="icon" type="image/png" sizes="64x64" href="images/favicon-64.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="images/icon-512.png">
+
+    <link rel="stylesheet" href="css/index.css">
+
+    <style>
+        #platformOverlay {
+            position: fixed; inset: 0; background: #000; z-index: 99999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 40px 24px; text-align: center; color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        #platformOverlay.hidden { display: none; }
+        #platformOverlay h1 { font-size: 1.4rem; font-weight: 800; margin-bottom: 10px; }
+        #platformOverlay p { font-size: 14px; color: #888; margin-bottom: 30px; max-width: 300px; line-height: 1.5; }
+        #platformOverlay .btn-group { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 300px; }
+        #platformOverlay button {
+            width: 100%; padding: 16px; border-radius: 14px; border: none;
+            font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit;
+        }
+        #platformOverlay .btn-android { background: #22c55e; color: #fff; }
+        #platformOverlay .btn-ios { background: #3b82f6; color: #fff; }
+
+        body.platform-android header { padding-top: env(safe-area-inset-top, 0px); background: #fff; }
+        body.platform-android header nav { background: #fff; }
+        body.platform-android .bottom-bar { padding-bottom: env(safe-area-inset-bottom, 0px); background: #fff; }
+
+        /* ============ 2-SARAKKEINEN YLÄOSA ============ */
+        .top-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 0 14px 14px 14px;
+        }
+        @media (max-width: 380px) {
+            .top-grid { gap: 8px; margin: 0 12px 12px 12px; }
+        }
+
+        .info-card {
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: #fff;
+            border: 1px solid #eaeaea;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 86px;
+            overflow: hidden;
+        }
+
+        .today-color-card {
+            flex-direction: row;
+            align-items: center;
+            gap: 12px;
+        }
+        .today-color-card .tc-dot {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: #007AC9; flex-shrink: 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+            transition: background 0.2s;
+        }
+        .today-color-card .tc-body { flex: 1; min-width: 0; }
+        .today-color-card .tc-label {
+            font-size: 10px; font-weight: 700; letter-spacing: 0.6px;
+            text-transform: uppercase; color: #9ca3af; margin-bottom: 1px;
+        }
+        .today-color-card .tc-hex {
+            font-size: 14px; font-weight: 800; color: #111;
+            letter-spacing: 0.3px;
+            font-family: 'SF Mono', Menlo, monospace;
+            line-height: 1.1;
+        }
+        .today-color-card .tc-status {
+            font-size: 10px; font-weight: 500; color: #6b7280;
+            margin-top: 2px; line-height: 1.3;
+        }
+        .today-color-card .tc-status .tc-green { color: #22c55e; font-weight: 600; }
+        .today-color-card .tc-badge {
+            display: inline-block; font-size: 9px; font-weight: 700;
+            letter-spacing: 0.4px; padding: 2px 6px; border-radius: 6px;
+            background: #f3f4f6; color: #9ca3af; margin-left: 3px;
+            vertical-align: middle;
+        }
+        .today-color-card .tc-badge.api { background: #eff6ff; color: #3b82f6; }
+
+        .announcement-card .ac-label {
+            font-size: 10px; font-weight: 700; letter-spacing: 0.6px;
+            text-transform: uppercase; color: #9ca3af; margin-bottom: 4px;
+        }
+        .announcement-card .ac-text {
+            font-size: 12px; font-weight: 500; color: #111;
+            line-height: 1.35;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .announcement-card.empty .ac-text { color: #9ca3af; font-style: italic; }
+
+        @media (max-width: 380px) {
+            .today-color-card .tc-dot { width: 30px; height: 30px; }
+            .today-color-card .tc-hex { font-size: 13px; }
+            .today-color-card .tc-status { font-size: 9px; }
+            .announcement-card .ac-text { font-size: 11px; }
+            .info-card { min-height: 80px; padding: 10px 12px; }
+        }
+
+        /* ============ ALATOIMINNOT (QR + Hallinta + Nollaa) ============ */
+        .bottom-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .action-row-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            font-family: inherit;
+            text-align: center;
+            box-sizing: border-box;
+            text-decoration: none;
+            border: 1px solid;
+            transition: transform 0.1s, background 0.15s, border-color 0.15s;
+            line-height: 1;
+        }
+        .action-row-btn:active { transform: scale(0.98); }
+
+        .action-row-btn .ar-icon {
+            font-size: 15px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        /* QR-nappi — sama henki kuin admin-link */
+        .action-row-btn.qr {
+            background: #001a33;
+            border-color: #3b82f6;
+            color: #3b82f6;
+        }
+        .action-row-btn.qr:hover { background: #002a55; }
+
+        /* Hallinta-nappi — perus */
+        .action-row-btn.admin {
+            background: #111;
+            border-color: #333;
+            color: #fff;
+        }
+        .action-row-btn.admin:hover { background: #1a1a1a; }
+
+        /* Nollaa-nappi — punainen, mutta yhtä sliikki */
+        .action-row-btn.reset {
+            background: #1a0000;
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+        .action-row-btn.reset:hover { background: #330000; }
+
+        @media (max-width: 380px) {
+            .action-row-btn { padding: 11px 12px; font-size: 13px; border-radius: 12px; }
+        }
+
+        #resetModal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+            z-index: 99998; display: flex; align-items: center; justify-content: center;
+            padding: 20px;
+        }
+        #resetModal.hidden { display: none; }
+        #resetModal .modal-box {
+            background: #111; border: 1px solid #333; border-radius: 18px;
+            padding: 22px 20px; max-width: 320px; width: 100%;
+            text-align: center; color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        #resetModal h2 { font-size: 1rem; font-weight: 800; margin-bottom: 10px; color: #ef4444; }
+        #resetModal p { font-size: 13px; color: #aaa; line-height: 1.5; margin-bottom: 18px; }
+        #resetModal .modal-actions { display: flex; gap: 8px; }
+        #resetModal button {
+            flex: 1; padding: 12px; border-radius: 11px; border: none;
+            font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit;
+        }
+        #resetModal .btn-cancel { background: #222; color: #fff; }
+        #resetModal .btn-confirm { background: #ef4444; color: #fff; }
+
+        @media (max-width: 380px) {
+            .mode-btn { padding: 8px 6px !important; font-size: 12px !important; }
+            .section-heading h2 { font-size: 0.95rem; }
+            .color-status { font-size: 10px; padding: 3px 7px; }
+            .color-swatch { width: 34px; height: 34px; }
+            .add-ticket-btn { padding: 10px; font-size: 13px; }
+            .buy-btn { padding: 13px; font-size: 15px; }
+        }
+        @media (max-height: 700px) {
+            .settings { padding-top: 8px; padding-bottom: 8px; }
+            .section { margin-bottom: 10px; }
+            .top-grid { margin-bottom: 10px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="platformOverlay">
+        <h1> Valitse laitteesi</h1>
+        <p>Jotta sovellus näkyy oikein, kerro kumpaa käytät.</p>
+        <div class="btn-group">
+            <button type="button" class="btn-android" data-platform="android"> Käytän Androidia</button>
+            <button type="button" class="btn-ios" data-platform="ios"> Käytän iOS:ää</button>
+        </div>
+    </div>
+
+    <div id="resetModal" class="hidden">
+        <div class="modal-box">
+            <h2>⚠Nollataanko tiedot?</h2>
+            <p>Tämä poistaa kaikki liput, väriasetukset ja ostohistorian. Platform-valinta ja oma QR säilyvät.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" id="resetCancel">Peruuta</button>
+                <button type="button" class="btn-confirm" id="resetConfirm">Nollaa</button>
+            </div>
+        </div>
+    </div>
+
+    <header>
+      <nav>
+        <h1 class="ostalippu">Osta lippu</h1>
+        <a class="lippusi-link" href="/ticket" style="display: contents; text-decoration: none; color: inherit">
+          <h1 class="lippusi">Lippusi</h1>
+        </a>
+        <hr>
+      </nav>
+    </header>
+
+    <main class="scroll-area">
+      <div class="settings">
+
+        <div class="top-grid">
+          <div class="info-card today-color-card">
+            <div class="tc-dot" id="tcDot"></div>
+            <div class="tc-body">
+              <div class="tc-label">Today's color</div>
+              <div class="tc-hex" id="tcHex">#007AC9</div>
+              <div class="tc-status" id="tcStatus">
+                <span class="tc-green">●</span> until <span id="tcTime">4:30</span>
+                <span class="tc-badge api">API</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-card announcement-card empty" id="announcementCard">
+            <div class="ac-label"> Tiedote</div>
+            <div class="ac-text" id="acText">Ei tiedotteita</div>
+          </div>
+        </div>
+
+        <section class="section">
+          <div class="section-heading">
+            <h2>Lipun väri</h2>
+            <span id="colorStatus" class="color-status status-updated">AUTO</span>
+          </div>
+
+          <div class="color-mode-toggle" style="display: flex; gap: 8px; margin-bottom: 12px;">
+            <button type="button" id="autoColorBtn" class="mode-btn" style="flex: 1; padding: 10px; border-radius: 12px; border: 1px solid #22c55e; background: #22c55e; color: #fff; cursor: pointer; font-weight: 600;">Autoväri</button>
+            <button type="button" id="manualColorBtn" class="mode-btn" style="flex: 1; padding: 10px; border-radius: 12px; border: 1px solid #333; background: #111; color: #fff; cursor: pointer; font-weight: 600;">Manuaali</button>
+          </div>
+
+          <div class="color-options" id="colorOptions">
+            <button type="button" class="color-swatch active" data-value="Blue" style="background-color: #007ac9"></button>
+            <button type="button" class="color-swatch" data-value="LightBlue" style="background-color: #01b9e3"></button>
+            <button type="button" class="color-swatch" data-value="Yellow" style="background-color: #fed100"></button>
+            <button type="button" class="color-swatch" data-value="Orange" style="background-color: #ff6319"></button>
+            <button type="button" class="color-swatch" data-value="Pink" style="background-color: #f89dd0"></button>
+            <button type="button" class="color-swatch" data-value="Red" style="background-color: #d90349"></button>
+            <button type="button" class="color-swatch" data-value="Purple" style="background-color: #8c4798"></button>
+            <button type="button" class="color-swatch" data-value="Green" style="background-color: #00985f"></button>
+            <button type="button" class="color-swatch" data-value="Lime" style="background-color: #64be1e"></button>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>Liput</h2>
+          <div class="ticket-list" id="ticketList"></div>
+          <button type="button" class="add-ticket-btn" id="addTicketBtn">
+            <span class="plus">+</span> Lisää lippu
+          </button>
+        </section>
+
+        <div class="bottom-actions">
+          <a class="action-row-btn qr" href="qr.html">
+            <span class="ar-icon"></span>
+            <span>QR-työkalu</span>
+          </a>
+          <a class="action-row-btn admin" href="admin.html">
+            <span class="ar-icon">⚙</span>
+            <span>Hallinta</span>
+          </a>
+          <button type="button" id="resetStorageBtn" class="action-row-btn reset">
+            <span class="ar-icon">️</span>
+            <span>Reset the app</span>
+          </button>
+        </div>
+
+      </div>
+    </main>
+
+    <div class="bottom-bar">
+      <button type="button" class="buy-btn" id="buyBtn">Lippusi</button>
+    </div>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+      import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDo6e52Zb6y2ca3vVAW8JVgpKEJGtPE2n8",
+        authDomain: "paivanvari2026.firebaseapp.com",
+        databaseURL: "https://paivanvari2026-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "paivanvari2026",
+        storageBucket: "paivanvari2026.firebasestorage.app",
+        messagingSenderId: "112024049266",
+        appId: "1:112024049266:web:9f6e57c3a6dc0d3625d4eb"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+      const colorRef = ref(db, 'nykyinenVari');
+      const annRef = ref(db, 'tiedotteet');
+
+      const COLOR_MAP = {
+        '#007AC9': 'Blue', '#007AC8': 'Blue', '#0079C8': 'Blue',
+        '#01B9E3': 'LightBlue', '#00B9E4': 'LightBlue', '#00B9E3': 'LightBlue',
+        '#01B9E4': 'LightBlue', '#00BAE4': 'LightBlue', '#01BAE4': 'LightBlue',
+        '#00B8E3': 'LightBlue', '#00B8E4': 'LightBlue',
+        '#FED100': 'Yellow', '#FFD100': 'Yellow', '#FED101': 'Yellow',
+        '#FF6319': 'Orange', '#FF6318': 'Orange', '#FE6319': 'Orange',
+        '#F89DD0': 'Pink', '#F89DD1': 'Pink', '#F79DD0': 'Pink',
+        '#D90349': 'Red', '#D90348': 'Red', '#D90449': 'Red',
+        '#8C4798': 'Purple', '#8C4799': 'Purple', '#8B4798': 'Purple',
+        '#00985F': 'Green', '#00985E': 'Green', '#009860': 'Green',
+        '#64BE1E': 'Lime', '#64BE1F': 'Lime', '#63BE1E': 'Lime'
+      };
+
+      let ticketColor = "Blue";
+      let colorMode = "auto";
+      let isColorLocked = true;
+      let currentFirebaseHex = "#007AC9";
+
+      const ZONES = ["AB", "ABC", "ABCD", "ABCDE", "BC", "BCD", "BCDE", "CD", "CDE", "DE"];
+
+      // ==========================================
+      //  TICKETS — monikko sallittu
+      // ==========================================
+      let tickets;
+      try {
+        const parsed = JSON.parse(localStorage.getItem("tickets"));
+        if (!Array.isArray(parsed) || parsed.length === 0) throw new Error();
+        tickets = parsed.map((t) => ({
+          ageGroup: t.ageGroup === "Child" ? "Child" : "Adult",
+          zone: ZONES.includes(t.zone) ? t.zone : "AB",
+          type: t.type === "season" ? "season" : "single"
+        }));
+      } catch {
+        tickets = [{ ageGroup: "Adult", zone: "AB", type: "single" }];
+      }
+
+      const autoColorBtn = document.getElementById("autoColorBtn");
+      const manualColorBtn = document.getElementById("manualColorBtn");
+      const colorStatus = document.getElementById("colorStatus");
+      const colorOptions = document.getElementById("colorOptions");
+      const ticketList = document.getElementById("ticketList");
+      const tcDot = document.getElementById("tcDot");
+      const tcHex = document.getElementById("tcHex");
+      const tcStatus = document.getElementById("tcStatus");
+      const announcementCard = document.getElementById("announcementCard");
+      const acText = document.getElementById("acText");
+
+      function getChangeTime() {
+        const change = new Date();
+        change.setHours(4, 30, 0, 0);
+        return change;
+      }
+
+      function updateTodayColorCard(hex) {
+        const upper = hex.toUpperCase();
+        currentFirebaseHex = upper;
+        tcDot.style.background = upper;
+        tcHex.textContent = upper;
+
+        const now = new Date();
+        const change = getChangeTime();
+        let next = new Date(change);
+        if (now >= change) next.setDate(next.getDate() + 1);
+
+        const h = String(next.getHours()).padStart(2, "0");
+        const m = String(next.getMinutes()).padStart(2, "0");
+        tcStatus.innerHTML = `<span class="tc-green">●</span> until ${parseInt(h)}:${m} <span class="tc-badge api">API</span>`;
+      }
+
+      const platformOverlay = document.getElementById("platformOverlay");
+      const savedPlatform = localStorage.getItem("platform");
+
+      function applyPlatformClass(platform) {
+        document.body.classList.remove("platform-android", "platform-ios");
+        if (platform === "android") document.body.classList.add("platform-android");
+        else if (platform === "ios") document.body.classList.add("platform-ios");
+      }
+
+      if (savedPlatform) {
+        applyPlatformClass(savedPlatform);
+        platformOverlay.classList.add("hidden");
+      } else {
+        platformOverlay.classList.remove("hidden");
+      }
+
+      platformOverlay.querySelectorAll("button[data-platform]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const platform = btn.dataset.platform;
+          localStorage.setItem("platform", platform);
+          applyPlatformClass(platform);
+          platformOverlay.classList.add("hidden");
+        });
+      });
+
+      function renderColor() {
+        colorOptions.querySelectorAll(".color-swatch").forEach((btn) => {
+          const isActive = btn.dataset.value === ticketColor;
+          btn.classList.toggle("active", isActive);
+          btn.disabled = isColorLocked && !isActive;
+          btn.setAttribute("aria-disabled", String(btn.disabled));
+        });
+      }
+
+      function updateModeUI() {
+        if (colorMode === "auto") {
+          autoColorBtn.style.background = "#22c55e";
+          autoColorBtn.style.borderColor = "#22c55e";
+          manualColorBtn.style.background = "#111";
+          manualColorBtn.style.borderColor = "#333";
+          colorStatus.textContent = "AUTO";
+          colorStatus.className = "color-status status-updated";
+          isColorLocked = true;
+        } else {
+          autoColorBtn.style.background = "#111";
+          autoColorBtn.style.borderColor = "#333";
+          manualColorBtn.style.background = "#007ac9";
+          manualColorBtn.style.borderColor = "#007ac9";
+          colorStatus.textContent = "MANUAL";
+          colorStatus.className = "color-status status-manual";
+          isColorLocked = false;
+        }
+        renderColor();
+      }
+
+      onValue(colorRef, (snapshot) => {
+        const raw = snapshot.val();
+        if (!raw) return;
+        const hex = String(raw).toUpperCase().trim();
+        let name = COLOR_MAP[hex] || findClosestColor(hex);
+        if (!name) return;
+        ticketColor = name;
+        document.documentElement.style.setProperty('--firebase-accent', hex);
+        updateTodayColorCard(hex);
+        if (colorMode === "auto") renderColor();
+      });
+
+      function findClosestColor(hex) {
+        const target = hexToRgb(hex);
+        if (!target) return null;
+        const reference = {
+          'Blue': '#007AC9', 'LightBlue': '#01B9E3', 'Yellow': '#FED100',
+          'Orange': '#FF6319', 'Pink': '#F89DD0', 'Red': '#D90349',
+          'Purple': '#8C4798', 'Green': '#00985F', 'Lime': '#64BE1E'
+        };
+        let bestName = null, bestDist = Infinity;
+        for (const [name, refHex] of Object.entries(reference)) {
+          const refRgb = hexToRgb(refHex);
+          const dist = Math.sqrt(
+            Math.pow(target.r - refRgb.r, 2) +
+            Math.pow(target.g - refRgb.g, 2) +
+            Math.pow(target.b - refRgb.b, 2)
+          );
+          if (dist < bestDist) { bestDist = dist; bestName = name; }
+        }
+        return bestDist < 40 ? bestName : null;
+      }
+
+      function hexToRgb(hex) {
+        const m = hex.replace('#', '').match(/.{2}/g);
+        if (!m || m.length !== 3) return null;
+        return {
+          r: parseInt(m[0], 16),
+          g: parseInt(m[1], 16),
+          b: parseInt(m[2], 16)
+        };
+      }
+
+      autoColorBtn.addEventListener("click", () => {
+        colorMode = "auto";
+        isColorLocked = true;
+        updateModeUI();
+      });
+
+      manualColorBtn.addEventListener("click", () => {
+        colorMode = "manual";
+        isColorLocked = false;
+        updateModeUI();
+      });
+
+      colorOptions.addEventListener("click", (e) => {
+        if (isColorLocked) return;
+        const btn = e.target.closest(".color-swatch");
+        if (!btn) return;
+        ticketColor = btn.dataset.value;
+        renderColor();
+      });
+
+      const resetModal = document.getElementById("resetModal");
+      document.getElementById("resetStorageBtn").addEventListener("click", () => {
+        resetModal.classList.remove("hidden");
+      });
+      document.getElementById("resetCancel").addEventListener("click", () => {
+        resetModal.classList.add("hidden");
+      });
+      document.getElementById("resetConfirm").addEventListener("click", () => {
+        const platform = localStorage.getItem("platform");
+        const customQr = localStorage.getItem("customQr");
+        localStorage.clear();
+        if (platform) localStorage.setItem("platform", platform);
+        if (customQr) localStorage.setItem("customQr", customQr);
+        if ("caches" in window) {
+          caches.keys().then(names => names.forEach(n => caches.delete(n)));
+        }
+        if ("serviceWorker" in navigator) {
+          navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister()));
+        }
+        setTimeout(() => window.location.reload(), 300);
+      });
+
+      // ==========================================
+      //  RENDERÖI LIPUT — monikko
+      // ==========================================
+      function renderTickets() {
+        ticketList.innerHTML = "";
+
+        tickets.forEach((ticket, index) => {
+          const row = document.createElement("div");
+          row.className = "ticket-row";
+
+          // Poistonappi näkyy vain jos on enemmän kuin 1 lippu
+          const removeBtnHtml = tickets.length > 1
+            ? `<button type="button" class="remove-btn" data-index="${index}" aria-label="Poista lippu">×</button>`
+            : "";
+
+          row.innerHTML = `
+            <div class="ticket-row-top">
+              <span class="ticket-label">Lippu ${index + 1}</span>
+              ${removeBtnHtml}
+            </div>
+            <div class="ticket-row-bottom">
+              <div class="age-toggle" data-index="${index}">
+                <button type="button" class="age-btn ${ticket.ageGroup === "Adult" ? "active" : ""}" data-age="Adult">Aikuinen</button>
+                <button type="button" class="age-btn ${ticket.ageGroup === "Child" ? "active" : ""}" data-age="Child">Lapsi 1-17</button>
+              </div>
+              <select class="type-select" data-index="${index}">
+                <option value="single" ${ticket.type === "single" ? "selected" : ""}>Kertalippu</option>
+                <option value="season" ${ticket.type === "season" ? "selected" : ""}>Kausilippu</option>
+              </select>
+              <select class="zone-select" data-index="${index}">
+                ${ZONES.map((z) => `<option value="${z}" ${z === ticket.zone ? "selected" : ""}>${z}</option>`).join("")}
+              </select>
+            </div>
+          `;
+          ticketList.appendChild(row);
+        });
+      }
+
+      ticketList.addEventListener("click", (e) => {
+        const ageBtn = e.target.closest(".age-btn");
+        if (ageBtn) {
+          const index = Number(ageBtn.closest(".age-toggle").dataset.index);
+          tickets[index].ageGroup = ageBtn.dataset.age;
+          renderTickets();
+          return;
+        }
+        const removeBtn = e.target.closest(".remove-btn");
+        if (removeBtn && tickets.length > 1) {
+          const index = Number(removeBtn.dataset.index);
+          tickets.splice(index, 1);
+          renderTickets();
+        }
+      });
+
+      ticketList.addEventListener("change", (e) => {
+        const zoneSelect = e.target.closest(".zone-select");
+        if (zoneSelect) {
+          tickets[Number(zoneSelect.dataset.index)].zone = zoneSelect.value;
+          return;
+        }
+        const typeSelect = e.target.closest(".type-select");
+        if (typeSelect) {
+          tickets[Number(typeSelect.dataset.index)].type = typeSelect.value === "season" ? "season" : "single";
+        }
+      });
+
+      document.getElementById("addTicketBtn").addEventListener("click", () => {
+        tickets.push({ ageGroup: "Adult", zone: "AB", type: "single" });
+        renderTickets();
+      });
+
+      // ==========================================
+      //  OSTO — luo JOKAISELLE lipulle uudet QR-arvot
+      // ==========================================
+      function openTickets() {
+        const now = new Date();
+        const purchaseTime = String(now.getHours()).padStart(2, "0") + String(now.getMinutes()).padStart(2, "0");
+
+        const finalTickets = tickets.map((t) => {
+          let qr1 = "";
+          for (let i = 0; i < 2; i++) qr1 += Math.floor(Math.random() * 10);
+          let qr2 = "";
+          for (let i = 0; i < 8; i++) qr2 += Math.floor(Math.random() * 10);
+
+          return {
+            ageGroup: t.ageGroup,
+            zone: t.zone,
+            type: t.type,
+            purchaseTime: purchaseTime,
+            qrRandom1: qr1,
+            qrRandom2: qr2
+          };
+        });
+
+        localStorage.setItem("ticketColor", ticketColor);
+        localStorage.setItem("colorMode", colorMode);
+        localStorage.setItem("tickets", JSON.stringify(finalTickets));
+
+        window.location.href = "ticket.html";
+      }
+
+      document.getElementById("buyBtn").addEventListener("click", openTickets);
+      document.querySelector(".lippusi-link").addEventListener("click", (e) => {
+        e.preventDefault();
+        openTickets();
+      });
+
+      onValue(annRef, (snapshot) => {
+        const data = snapshot.val();
+        if (!data) {
+          announcementCard.classList.add("empty");
+          acText.textContent = "Ei tiedotteita";
+          return;
+        }
+        const keys = Object.keys(data).sort((a, b) => Number(a) - Number(b));
+        const latest = data[keys[keys.length - 1]];
+        if (latest && latest.viesti) {
+          announcementCard.classList.remove("empty");
+          acText.textContent = latest.viesti;
+        }
+      });
+
+      updateModeUI();
+      renderTickets();
+      setInterval(() => updateTodayColorCard(currentFirebaseHex), 60000);
+    </script>
+
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("sw.js").catch(() => {});
+        });
+      }
+    </script>
+</body>
+</html>

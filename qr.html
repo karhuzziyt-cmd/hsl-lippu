@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0">
+    <title>QR-työkalu</title>
+
+    <link rel="manifest" href="js/manifest.json">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/icon-180.png">
+    <link rel="icon" type="image/png" sizes="64x64" href="images/favicon-64.png">
+
+    <link rel="stylesheet" href="css/index.css">
+
+    <style>
+        body {
+            background: #f5f5f7;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+        }
+        header nav { background: #fff; }
+
+        /* ============ REILUSTI TILAA HEADERIN ALLE ============ */
+        .qr-wrap {
+            max-width: 420px;
+            margin: 0 auto;
+            padding: 50px 10px 60px;
+            padding-top: calc(50px + env(safe-area-inset-top, 0px));
+        }
+
+        body.platform-android .qr-wrap {
+            padding-top: calc(65px + env(safe-area-inset-top, 0px));
+        }
+
+        .qr-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 14px 13px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 10px;
+        }
+        .qr-card h2 {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #111;
+            margin: 0 0 3px;
+        }
+        .qr-card p {
+            font-size: 11.5px;
+            color: #6b7280;
+            margin: 0 0 10px;
+            line-height: 1.4;
+        }
+
+        /* ============ NYKYINEN QR ============ */
+        .current-qr {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            border: 1px solid #e5e7eb;
+        }
+        .current-qr img {
+            width: 52px;
+            height: 52px;
+            border-radius: 10px;
+            background: #f3f4f6;
+            object-fit: contain;
+            padding: 3px;
+            flex-shrink: 0;
+            border: 1px solid #e5e7eb;
+        }
+        .current-qr .info {
+            flex: 1;
+            min-width: 0;
+            font-size: 11px;
+            color: #6b7280;
+            line-height: 1.4;
+        }
+        .current-qr .info strong {
+            display: block;
+            color: #111;
+            font-size: 13px;
+            margin-bottom: 2px;
+            word-break: break-word;
+        }
+        .current-qr .info .badge {
+            display: inline-block;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            padding: 2px 6px;
+            border-radius: 5px;
+            background: #eff6ff;
+            color: #3b82f6;
+            margin-left: 4px;
+            vertical-align: middle;
+        }
+        .current-qr .info .badge.default {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        /* ============ DROP ZONE ============ */
+        .drop-zone {
+            border: 2px dashed #d1d5db;
+            border-radius: 12px;
+            padding: 20px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            background: #fafafa;
+        }
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+        .drop-zone .dz-icon { font-size: 26px; margin-bottom: 4px; display: block; }
+        .drop-zone .dz-text { font-size: 12.5px; font-weight: 600; color: #111; margin-bottom: 2px; }
+        .drop-zone .dz-hint { font-size: 10.5px; color: #9ca3af; }
+
+        /* ============ NAPIT ============ */
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .ctrl-btn {
+            padding: 10px 8px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            text-align: center;
+            transition: transform 0.1s;
+        }
+        .ctrl-btn:active { transform: scale(0.97); }
+        .ctrl-btn.primary { background: #22c55e; color: #fff; }
+        .ctrl-btn.blue { background: #3b82f6; color: #fff; }
+        .ctrl-btn.gray { background: #e5e7eb; color: #111; }
+        .ctrl-btn.full { grid-column: 1 / -1; }
+        .ctrl-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        /* ============ ESIKATSELU ============ */
+        .preview-box {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f0f0f2;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+        }
+        .preview-box.show { display: block; }
+        .preview-box img {
+            max-width: 100%;
+            max-height: 180px;
+            border-radius: 8px;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+        }
+        .preview-box .info-line {
+            font-size: 10.5px;
+            color: #6b7280;
+            margin-top: 6px;
+        }
+
+        /* ============ STATUS ============ */
+        .status {
+            font-size: 11.5px;
+            margin-top: 8px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            display: none;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+        .status.show { display: block; }
+        .status.ok { background: #dcfce7; color: #166534; }
+        .status.err { background: #fee2e2; color: #991b1b; }
+        .status.info { background: #dbeafe; color: #1e40af; }
+
+        /* ============ BACK LINK ============ */
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 12.5px;
+        }
+
+        /* ============ GALLERIA ============ */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            gap: 8px;
+            margin-top: 4px;
+        }
+        .gallery-item {
+            position: relative;
+            background: #f3f4f6;
+            border-radius: 10px;
+            padding: 6px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: border-color 0.15s, transform 0.1s;
+        }
+        .gallery-item:active { transform: scale(0.97); }
+        .gallery-item.active {
+            border-color: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34,197,94,0.15);
+        }
+        .gallery-item img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: contain;
+            background: #fff;
+            border-radius: 6px;
+            padding: 2px;
+            display: block;
+        }
+        .gallery-item .name {
+            font-size: 9px;
+            font-weight: 600;
+            color: #6b7280;
+            text-align: center;
+            margin-top: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .gallery-item .del {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ef4444;
+            color: #fff;
+            border: 2px solid #fff;
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: inherit;
+            padding: 0;
+        }
+
+        .empty-gallery {
+            text-align: center;
+            font-size: 11px;
+            color: #9ca3af;
+            padding: 10px 0 4px;
+            font-style: italic;
+        }
+
+        /* ============ PIENI NÄYTTÖ ============ */
+        @media (max-width: 380px) {
+            .qr-wrap {
+                padding: 40px 8px 50px;
+                padding-top: calc(40px + env(safe-area-inset-top, 0px));
+            }
+            body.platform-android .qr-wrap {
+                padding-top: calc(55px + env(safe-area-inset-top, 0px));
+            }
+            .qr-card { padding: 12px 11px; border-radius: 14px; }
+            .ctrl-btn { font-size: 11px; padding: 9px 6px; }
+            .gallery { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; }
+            .drop-zone { padding: 16px 10px; }
+            .drop-zone .dz-icon { font-size: 22px; }
+            .current-qr { padding: 12px 14px; gap: 12px; }
+            .current-qr img { width: 46px; height: 46px; }
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+      (function() {
+        const platform = localStorage.getItem("platform");
+        if (platform === "android") document.body.classList.add("platform-android");
+        else if (platform === "ios") document.body.classList.add("platform-ios");
+      })();
+    </script>
+
+    <header>
+      <nav>
+        <a href="index.html" style="display: contents; text-decoration: none; color: inherit">
+          <h1 class="ostalippu">← Takaisin</h1>
+        </a>
+        <h1 class="lippusi">QR-työkalu</h1>
+        <hr>
+      </nav>
+    </header>
+
+    <div class="qr-wrap">
+
+        <!-- NYKYINEN QR KÄYTÖSSÄ -->
+        <div class="current-qr" id="currentQr">
+            <img id="currentQrImg" alt="Nykyinen QR">
+            <div class="info">
+                <strong id="currentQrName">qr.png</strong>
+                <span id="currentQrInfo">Oletus-QR käytössä</span>
+                <span class="badge default" id="currentQrBadge">OLETUS</span>
+            </div>
+        </div>
+
+        <!-- LISÄÄ UUSI QR -->
+        <div class="qr-card">
+            <h2>➕ Lisää QR-koodi</h2>
+            <p>Valitse kuva. Työkalu rajaa QR:n, tekee taustan läpinäkyväksi ja skaalaa 4K:hon.</p>
+
+            <div class="drop-zone" id="dropZone">
+                <span class="dz-icon"></span>
+                <div class="dz-text">Paina tai raahaa kuva</div>
+                <div class="dz-hint">PNG, JPG · max 10 MB</div>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" hidden>
+
+            <div class="controls">
+                <button class="ctrl-btn primary" id="processBtn" disabled>käsittele</button>
+                <button class="ctrl-btn blue" id="downloadBtn" disabled>⬇ Lataa</button>
+                <button class="ctrl-btn gray" id="invertBtn" disabled>🌓 Invertoi</button>
+                <button class="ctrl-btn gray" id="resetBtn"> Tyhjennä</button>
+                <button class="ctrl-btn blue full" id="useQrBtn" disabled>Käytä tätä QR-koodia</button>
+            </div>
+
+            <div class="status" id="status"></div>
+
+            <div class="preview-box" id="previewBox">
+                <img id="previewImg" alt="Esikatselu">
+                <div class="info-line" id="infoLine"></div>
+            </div>
+        </div>
+
+        <!-- GALLERIA -->
+        <div class="qr-card">
+            <h2>Tallennetut</h2>
+            <p>Klikkaa käyttääksesi. Poista × -napista.</p>
+
+            <div class="controls" style="margin-bottom: 10px;">
+                <button class="ctrl-btn gray full" id="useDefaultBtn"> Käytä oletusta (qr.png)</button>
+            </div>
+
+            <div id="galleryContainer">
+                <div class="empty-gallery" id="emptyGallery">Ei tallennettuja QR-koodeja</div>
+                <div class="gallery" id="gallery"></div>
+            </div>
+        </div>
+
+        <a class="back-link" href="index.html">← Takaisin etusivulle</a>
+    </div>
+
+    <script>
+        // ============ DOM ============
+        const dropZone = document.getElementById("dropZone");
+        const fileInput = document.getElementById("fileInput");
+        const processBtn = document.getElementById("processBtn");
+        const downloadBtn = document.getElementById("downloadBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        const invertBtn = document.getElementById("invertBtn");
+        const useQrBtn = document.getElementById("useQrBtn");
+        const previewBox = document.getElementById("previewBox");
+        const previewImg = document.getElementById("previewImg");
+        const infoLine = document.getElementById("infoLine");
+        const status = document.getElementById("status");
+        const currentQrImg = document.getElementById("currentQrImg");
+        const currentQrName = document.getElementById("currentQrName");
+        const currentQrInfo = document.getElementById("currentQrInfo");
+        const currentQrBadge = document.getElementById("currentQrBadge");
+        const gallery = document.getElementById("gallery");
+        const emptyGallery = document.getElementById("emptyGallery");
+        const useDefaultBtn = document.getElementById("useDefaultBtn");
+
+        // ============ ASETUKSET ============
+        const FINAL = 3840;
+        const STORAGE_KEY = "customQrList";
+        const ACTIVE_KEY = "customQr";
+
+        let originalImage = null;
+        let processedCanvas = null;
+
+        function showStatus(msg, type = "info") {
+            status.textContent = msg;
+            status.className = "status show " + type;
+        }
+
+        function getQrList() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return [];
+                const list = JSON.parse(raw);
+                return Array.isArray(list) ? list : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveQrList(list) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+                return true;
+            } catch (err) {
+                if (err.name === "QuotaExceededError") {
+                    showStatus("❌ Tallennustila täynnä. Poista vanhoja.", "err");
+                } else {
+                    showStatus("❌ Virhe: " + err.message, "err");
+                }
+                return false;
+            }
+        }
+
+        function updateCurrentQrView() {
+            const active = localStorage.getItem(ACTIVE_KEY);
+            if (active) {
+                currentQrImg.src = active;
+                const list = getQrList();
+                const found = list.find(item => item.data === active);
+                currentQrName.textContent = found ? found.name : "Oma QR";
+                currentQrInfo.textContent = "Käytössä ticket.html:ssä";
+                currentQrBadge.textContent = "OMA";
+                currentQrBadge.className = "badge";
+            } else {
+                currentQrImg.src = "images/qr.png";
+                currentQrName.textContent = "qr.png";
+                currentQrInfo.textContent = "Oletus-QR käytössä";
+                currentQrBadge.textContent = "OLETUS";
+                currentQrBadge.className = "badge default";
+            }
+        }
+
+        function renderGallery() {
+            const list = getQrList();
+            const active = localStorage.getItem(ACTIVE_KEY);
+
+            gallery.innerHTML = "";
+
+            if (list.length === 0) {
+                emptyGallery.style.display = "block";
+                return;
+            }
+            emptyGallery.style.display = "none";
+
+            list.forEach((item, index) => {
+                const div = document.createElement("div");
+                div.className = "gallery-item" + (item.data === active ? " active" : "");
+                div.dataset.index = index;
+
+                div.innerHTML = `
+                    <img src="${item.data}" alt="${item.name}">
+                    <div class="name">${item.name}</div>
+                    <button class="del" data-del="${index}" aria-label="Poista">×</button>
+                `;
+                gallery.appendChild(div);
+            });
+
+            gallery.querySelectorAll(".gallery-item").forEach(el => {
+                el.addEventListener("click", (e) => {
+                    if (e.target.closest(".del")) return;
+                    const idx = Number(el.dataset.index);
+                    const list = getQrList();
+                    const item = list[idx];
+                    if (!item) return;
+                    localStorage.setItem(ACTIVE_KEY, item.data);
+                    updateCurrentQrView();
+                    renderGallery();
+                    showStatus("käytössä: " + item.name, "ok");
+                });
+            });
+
+            gallery.querySelectorAll(".del").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    const idx = Number(btn.dataset.del);
+                    const list = getQrList();
+                    const removed = list[idx];
+                    if (!removed) return;
+
+                    const active = localStorage.getItem(ACTIVE_KEY);
+                    if (active === removed.data) {
+                        localStorage.removeItem(ACTIVE_KEY);
+                    }
+
+                    list.splice(idx, 1);
+                    saveQrList(list);
+                    updateCurrentQrView();
+                    renderGallery();
+                    showStatus("️ Poistettu: " + removed.name, "info");
+                });
+            });
+        }
+
+        useDefaultBtn.addEventListener("click", () => {
+            localStorage.removeItem(ACTIVE_KEY);
+            updateCurrentQrView();
+            renderGallery();
+            showStatus("Oletus-QR (qr.png) otettu käyttöön", "ok");
+        });
+
+        dropZone.addEventListener("click", () => fileInput.click());
+        dropZone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            dropZone.classList.add("dragover");
+        });
+        dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+        dropZone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropZone.classList.remove("dragover");
+            const file = e.dataTransfer.files[0];
+            if (file) handleFile(file);
+        });
+        fileInput.addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (file) handleFile(file);
+        });
+
+        function handleFile(file) {
+            if (!file.type.startsWith("image/")) {
+                showStatus("❌ Tiedosto ei ole kuva", "err");
+                return;
+            }
+            if (file.size > 10 * 1024 * 1024) {
+                showStatus("❌ Kuva on liian iso (max 10 MB)", "err");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    originalImage = img;
+                    showStatus(`✅ Kuva ladattu: ${img.width}×${img.height}`, "ok");
+                    previewBox.classList.remove("show");
+                    processedCanvas = null;
+                    processBtn.disabled = false;
+                    downloadBtn.disabled = true;
+                    invertBtn.disabled = false;
+                    useQrBtn.disabled = true;
+                };
+                img.onerror = () => showStatus("❌ Kuvan lataus epäonnistui", "err");
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        processBtn.addEventListener("click", () => {
+            if (!originalImage) return;
+            processBtn.disabled = true;
+            showStatus("Käsitellään...", "info");
+
+            setTimeout(() => {
+                try {
+                    processedCanvas = createProcessedCanvas(originalImage);
+                    const url = processedCanvas.toDataURL("image/png");
+                    previewImg.src = url;
+
+                    const sizeKb = Math.round(url.length / 1024);
+                    infoLine.textContent = `${processedCanvas.width}×${processedCanvas.height} · PNG · ~${sizeKb} KB`;
+                    previewBox.classList.add("show");
+                    downloadBtn.disabled = false;
+                    useQrBtn.disabled = false;
+                    showStatus("Vlmis! Voit nyt käyttää tätä QR-koodia.", "ok");
+                } catch (err) {
+                    console.error(err);
+                    showStatus("❌ Virhe: " + err.message, "err");
+                } finally {
+                    processBtn.disabled = false;
+                }
+            }, 50);
+        });
+
+        function createProcessedCanvas(sourceImg) {
+            const croppedCanvas = cropToQrBounds(sourceImg);
+
+            const scaled = document.createElement("canvas");
+            scaled.width = FINAL;
+            scaled.height = FINAL;
+            const sctx = scaled.getContext("2d");
+            sctx.imageSmoothingEnabled = false;
+            sctx.drawImage(croppedCanvas, 0, 0, FINAL, FINAL);
+
+            const imageData = sctx.getImageData(0, 0, FINAL, FINAL);
+            const d = imageData.data;
+            for (let i = 0; i < d.length; i += 4) {
+                const r = d[i], g = d[i + 1], b = d[i + 2];
+                const brightness = (r + g + b) / 3;
+                if (brightness > 180) {
+                    d[i + 3] = 0;
+                } else {
+                    d[i] = 0;
+                    d[i + 1] = 0;
+                    d[i + 2] = 0;
+                }
+            }
+            sctx.putImageData(imageData, 0, 0);
+
+            return scaled;
+        }
+
+        function cropToQrBounds(img) {
+            const c = document.createElement("canvas");
+            c.width = img.width;
+            c.height = img.height;
+            const ctx = c.getContext("2d");
+            ctx.drawImage(img, 0, 0);
+
+            const imageData = ctx.getImageData(0, 0, c.width, c.height);
+            const d = imageData.data;
+
+            let minX = c.width, minY = c.height, maxX = 0, maxY = 0;
+            const step = Math.max(1, Math.floor(Math.min(c.width, c.height) / 500));
+
+            for (let y = 0; y < c.height; y += step) {
+                for (let x = 0; x < c.width; x += step) {
+                    const i = (y * c.width + x) * 4;
+                    const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
+                    if (a < 50) continue;
+                    const brightness = (r + g + b) / 3;
+                    if (brightness < 128) {
+                        if (x < minX) minX = x;
+                        if (y < minY) minY = y;
+                        if (x > maxX) maxX = x;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+
+            if (maxX <= minX || maxY <= minY) return img;
+
+            const w = maxX - minX;
+            const h = maxY - minY;
+            const size = Math.max(w, h);
+            const cx = (minX + maxX) / 2;
+            const cy = (minY + maxY) / 2;
+            let sx = Math.round(cx - size / 2);
+            let sy = Math.round(cy - size / 2);
+            sx = Math.max(0, sx);
+            sy = Math.max(0, sy);
+            const cropW = Math.min(size, c.width - sx);
+            const cropH = Math.min(size, c.height - sy);
+            const finalSize = Math.min(cropW, cropH);
+
+            const cropped = document.createElement("canvas");
+            cropped.width = finalSize;
+            cropped.height = finalSize;
+            const cctx = cropped.getContext("2d");
+            cctx.drawImage(c, sx, sy, finalSize, finalSize, 0, 0, finalSize, finalSize);
+            return cropped;
+        }
+
+        downloadBtn.addEventListener("click", () => {
+            if (!processedCanvas) return;
+            const link = document.createElement("a");
+            link.download = "qr-4k-transparent.png";
+            link.href = processedCanvas.toDataURL("image/png");
+            link.click();
+            showStatus("⬇️ Lataus aloitettu", "ok");
+        });
+
+        useQrBtn.addEventListener("click", () => {
+            if (!processedCanvas) return;
+            try {
+                const dataUrl = processedCanvas.toDataURL("image/png");
+                const list = getQrList();
+
+                const name = "QR-" + (list.length + 1);
+                list.push({ name, data: dataUrl, ts: Date.now() });
+
+                if (!saveQrList(list)) return;
+
+                localStorage.setItem(ACTIVE_KEY, dataUrl);
+
+                updateCurrentQrView();
+                renderGallery();
+                showStatus("✅ Tallennettu ja otettu käyttöön: " + name, "ok");
+
+                originalImage = null;
+                processedCanvas = null;
+                previewImg.src = "";
+                previewBox.classList.remove("show");
+                processBtn.disabled = true;
+                downloadBtn.disabled = true;
+                invertBtn.disabled = true;
+                useQrBtn.disabled = true;
+                fileInput.value = "";
+            } catch (err) {
+                if (err.name === "QuotaExceededError") {
+                    showStatus("❌ Tallennustila täynnä. Poista vanhoja.", "err");
+                } else {
+                    showStatus("❌ Virhe: " + err.message, "err");
+                }
+            }
+        });
+
+        invertBtn.addEventListener("click", () => {
+            if (!originalImage) return;
+            const c = document.createElement("canvas");
+            c.width = originalImage.width;
+            c.height = originalImage.height;
+            const ctx = c.getContext("2d");
+            ctx.drawImage(originalImage, 0, 0);
+            const data = ctx.getImageData(0, 0, c.width, c.height);
+            const d = data.data;
+            for (let i = 0; i < d.length; i += 4) {
+                d[i] = 255 - d[i];
+                d[i + 1] = 255 - d[i + 1];
+                d[i + 2] = 255 - d[i + 2];
+            }
+            ctx.putImageData(data, 0, 0);
+            const img = new Image();
+            img.onload = () => {
+                originalImage = img;
+                showStatus("🌓 Kuva invertoitu", "ok");
+                processedCanvas = null;
+                downloadBtn.disabled = true;
+                useQrBtn.disabled = true;
+                previewBox.classList.remove("show");
+            };
+            img.src = c.toDataURL("image/png");
+        });
+
+        resetBtn.addEventListener("click", () => {
+            originalImage = null;
+            processedCanvas = null;
+            previewImg.src = "";
+            previewBox.classList.remove("show");
+            processBtn.disabled = true;
+            downloadBtn.disabled = true;
+            invertBtn.disabled = true;
+            useQrBtn.disabled = true;
+            fileInput.value = "";
+            status.className = "status";
+        });
+
+        updateCurrentQrView();
+        renderGallery();
+    </script>
+</body>
+</html>

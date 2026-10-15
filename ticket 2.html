@@ -1,0 +1,277 @@
+<!DOCTYPE html><html lang="fi"><head>
+    <meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=ai-legible&utm_source=comment&utm_medium=referral&utm_id=2aee69c5-7cbb-42c0-b26e-90330f485795
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="hosting-provider" content="Netlify">
+<meta name="netlify-deploy" content="https://netlify.new/?utm_campaign=ai-legible&amp;utm_source=meta&amp;utm_medium=referral&amp;utm_id=2aee69c5-7cbb-42c0-b26e-90330f485795">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+
+
+    <title>Ticket</title>
+
+    <link rel="manifest" href="js/manifest.json">
+    <meta name="theme-color" content="#ffffff">
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="HSL Lippu">
+    <link rel="apple-touch-icon" href="images/icon-180.png">
+    <link rel="icon" href="images/favicon-64.png">
+
+    <link rel="stylesheet" href="css/ticket.css">
+  </head>
+
+  <body>
+    <header>
+      <nav>
+        <a href="/" style="display: contents; text-decoration: none; color: inherit">
+          <h1 class="ostalippu">Osta lippu</h1>
+        </a>
+        <h1 class="lippusi">Lippusi</h1>
+        <hr>
+      </nav>
+    </header>
+
+    <main class="scroll-area">
+      <div id="ticketsContainer"><div class="ticket">
+          <div class="qr">
+            <img class="qr-code" src="images/qr.png" alt="QR-koodi">
+
+            <p class="qr">
+              <span class="qr1">942988</span>
+              <span class="qr2">15385937</span>
+            </p>
+
+            <hr>
+          </div>
+
+          <div class="ticket-type">
+            <img src="images/single.svg" alt="">
+            <h1>KERTALIPPU</h1>
+            <hr>
+          </div>
+
+          <div class="ticket-info">
+            <p class="voimassa">Voimassa</p>
+
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="50" fill="#64BE1E"></circle>
+            </svg>
+
+            <h1 class="voimassa js-valid-until">17:16 asti</h1>
+
+            <p class="asiakasryhmä js-age-label" style="right: 8.22cqw;">Asiakasryhmä</p>
+            <h1 class="asiakasryhmä js-age-value" style="right: 8.22cqw;">Aikuinen</h1>
+
+            <img class="js-child-icon" src="images/child.svg" alt="" style="display: none;">
+          </div>
+
+          <div class="spinner">
+            <img class="spinner js-spinner" src="images/newspinner.svg" alt="" style="background: linear-gradient(to right, rgb(0, 122, 201) 50%, transparent 50%);">
+
+            <h1 class="js-travel-zone-text zone-text-2" data-zone="AB">AB</h1>
+            <div class="area">
+              <img class="info" src="images/info.svg" alt="">
+              <h2>Matkustusalue</h2>
+            </div>
+          </div>
+        </div></div>
+
+      <div class="new-ticket">
+        <p>Tarvitsetko lipun myös kaverille?</p>
+        <button type="button" onclick="window.location.href='index.html'">Osta uusi lippu</button>
+        <hr>
+      </div>
+
+      <div class="ticket-history">
+        <p>Aiemmat lippuostosi</p>
+
+        <h1>
+          Ostoshistoria
+          <img src="images/caret.svg" alt="">
+        </h1>
+      </div>
+      <div class="empty"></div>
+    </main>
+
+    <div class="bottom-nav">
+      <div class="nav-item">
+        <span class="nav-icon koti"></span>
+        <p>KOTI</p>
+      </div>
+
+      <div class="nav-item">
+        <span class="nav-icon liput"></span>
+        <p class="liput-nav">LIPUT</p>
+      </div>
+
+      <div class="nav-item">
+        <span class="nav-icon reittiopas"></span>
+        <p>REITTIOPAS</p>
+      </div>
+
+      <div class="nav-item">
+        <span class="nav-icon lisaa"></span>
+        <p>LISÄÄ</p>
+      </div>
+    </div>
+    <script>
+      // ---------- shared + per-ticket settings ----------
+      const ticketColor = localStorage.getItem("ticketColor") || "Blue";
+      const ZONES = ["AB", "ABC", "ABCD", "ABCDE", "BC", "BCD", "BCDE", "CD", "CDE", "DE"];
+
+      let tickets;
+      try {
+        tickets = JSON.parse(localStorage.getItem("tickets"));
+        if (!Array.isArray(tickets) || tickets.length === 0) throw new Error();
+      } catch {
+        // fallback for the old single-ticket format
+        tickets = [{ ageGroup: localStorage.getItem("ageGroup") || "Adult", zone: "AB" }];
+      }
+
+      const colors = {
+        Blue: "#007AC9",
+        LightBlue: "#01B9E3",
+        Yellow: "#FED100",
+        Orange: "#FF6319",
+        Pink: "#F89DD0",
+        Red: "#D90349",
+        Purple: "#8C4798",
+        Green: "#00985F",
+        Lime: "#64BE1E"
+      };
+
+      function randomDigits(length) {
+        let result = "";
+        for (let i = 0; i < length; i++) {
+          result += Math.floor(Math.random() * 10);
+        }
+        return result;
+      }
+
+      // Builds one .ticket block. Only classes that already exist in
+      // ticket.css are used for styling; the "js-*" classes are purely
+      // hooks for this script and are not referenced by any CSS rule.
+      function createTicketElement() {
+        const el = document.createElement("div");
+        el.className = "ticket";
+        el.innerHTML = `
+          <div class="qr">
+            <img class="qr-code" src="img/qr.png" alt="QR-koodi">
+
+            <p class="qr">
+              <span class="qr1">${randomDigits(6)}</span>
+              <span class="qr2">${randomDigits(8)}</span>
+            </p>
+
+            <hr>
+          </div>
+
+          <div class="ticket-type">
+            <img src="svg/single.svg" alt="">
+            <h1>KERTALIPPU</h1>
+            <hr>
+          </div>
+
+          <div class="ticket-info">
+            <p class="voimassa">Voimassa</p>
+
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 100 100"
+            >
+              <circle cx="50" cy="50" r="50" fill="#64BE1E"></circle>
+            </svg>
+
+            <h1 class="voimassa js-valid-until">xx:xx asti</h1>
+
+            <p class="asiakasryhmä js-age-label">Asiakasryhmä</p>
+            <h1 class="asiakasryhmä js-age-value">Lapsi 7-17v</h1>
+
+            <img class="js-child-icon" src="svg/child.svg" alt="">
+          </div>
+
+          <div class="spinner">
+            <img class="spinner js-spinner" src="svg/newspinner.svg" alt="">
+
+            <h1 class="js-travel-zone-text zone-text-2">AB</h1>
+            <div class="area">
+              <img class="info" src="svg/info.svg" alt="">
+              <h2>Matkustusalue</h2>
+            </div>
+          </div>
+        `;
+        return el;
+      }
+
+      const ticketsContainer = document.getElementById("ticketsContainer");
+
+      tickets.forEach((ticket) => {
+        const el = createTicketElement();
+        ticketsContainer.appendChild(el);
+
+        const ageValue = el.querySelector(".js-age-value");
+        const ageLabel = el.querySelector(".js-age-label");
+        const childIcon = el.querySelector(".js-child-icon");
+
+        if (ticket.ageGroup === "Adult") {
+          ageValue.textContent = "Aikuinen";
+          childIcon.style.display = "none";
+          ageLabel.style.right = "8.22cqw";
+          ageValue.style.right = "8.22cqw";
+        } else {
+          ageValue.textContent = "Lapsi 7-17v";
+          childIcon.style.display = "block";
+          ageLabel.style.right = "13.7cqw";
+          ageValue.style.right = "13.7cqw";
+        }
+
+        const zone = ZONES.includes(ticket.zone) ? ticket.zone : "AB";
+        const zoneText = el.querySelector(".js-travel-zone-text");
+        zoneText.textContent = zone;
+        zoneText.dataset.zone = zone;
+        zoneText.className = `js-travel-zone-text zone-text-${zone.length}`;
+
+        el.querySelector(".js-spinner").style.background = `linear-gradient(to right, ${colors[ticketColor]} 50%, transparent 50%)`;
+      });
+
+      // ---------- validity countdown, shared across all tickets ----------
+      let expiry = new Date();
+      expiry.setMinutes(expiry.getMinutes() + 79);
+
+      function updateValidity() {
+        const now = new Date();
+
+        while (now >= expiry) {
+          expiry.setMinutes(expiry.getMinutes() + 60);
+        }
+
+        const hours = String(expiry.getHours()).padStart(2, "0");
+        const minutes = String(expiry.getMinutes()).padStart(2, "0");
+        const text = `${hours}:${minutes} asti`;
+
+        document.querySelectorAll(".js-valid-until").forEach((elm) => {
+          elm.textContent = text;
+        });
+      }
+
+      updateValidity();
+      setInterval(updateValidity, 1000);
+    </script>
+
+    <script>
+      // Registering a service worker is required by most Android browsers
+      // before they'll offer "Add to Home Screen" as a real installable app
+      // rather than a plain bookmark.
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("sw.js").catch(() => {});
+        });
+      }
+
+    </script>
+  
+
+</body></html>

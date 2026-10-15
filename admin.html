@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0">
+    <title>HSL Hallinta</title>
+
+    <link rel="manifest" href="js/manifest.json">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/icon-180.png">
+    <link rel="icon" type="image/png" sizes="64x64" href="images/favicon-64.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+    <link rel="stylesheet" href="css/index.css">
+
+    <style>
+        .hidden { display: none !important; }
+        .login-box { background: #111; border: 1px solid #222; border-radius: 20px; padding: 30px 25px; max-width: 380px; margin: 40px auto; text-align: center; }
+        .login-box h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 20px; color: #fff; }
+        .login-input { width: 100%; padding: 14px 16px; margin-bottom: 12px; border-radius: 12px; border: 1px solid #333; background: #0a0a0a; color: #fff; font-size: 15px; font-family: inherit; outline: none; box-sizing: border-box; }
+        .login-input:focus { border-color: #007ac9; }
+        .login-btn { width: 100%; padding: 14px; border-radius: 14px; border: none; background: #007ac9; color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit; }
+        .login-error { color: #ef4444; font-size: 13px; margin-top: 12px; padding: 10px; background: rgba(239, 68, 68, 0.1); border-radius: 10px; display: none; }
+        .login-error.show { display: block; }
+        .admin-section { background: #111; border: 1px solid #222; border-radius: 20px; padding: 25px; margin-bottom: 18px; }
+        .admin-section h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; color: #fff; }
+        .action-btn { width: 100%; padding: 14px; border-radius: 14px; border: none; font-weight: 700; font-size: 15px; cursor: pointer; font-family: inherit; display: block; text-align: center; text-decoration: none; box-sizing: border-box; }
+        .action-btn.primary { background: #22c55e; color: #fff; }
+        .action-btn.blue { background: #3b82f6; color: #fff; }
+        .action-btn.red { background: #330000; color: #ef4444; border: 1px solid #ef4444; }
+        .announcement-input { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid #333; background: #0a0a0a; color: #fff; font-size: 15px; font-family: inherit; outline: none; min-height: 100px; resize: vertical; box-sizing: border-box; margin-bottom: 12px; }
+        .user-info { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 12px; margin-bottom: 20px; }
+        .user-info .dot { width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+        .user-info span { font-size: 13px; color: #22c55e; font-weight: 600; word-break: break-all; }
+        .status-msg { padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-top: 12px; display: none; }
+        .status-msg.show { display: block; }
+        .status-msg.success { background: rgba(34, 197, 94, 0.15); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.3); }
+        .status-msg.error { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+    </style>
+</head>
+
+<body>
+    <header>
+      <nav>
+        <a href="index.html" style="display: contents; text-decoration: none; color: inherit">
+          <h1 class="ostalippu">← Takaisin</h1>
+        </a>
+        <h1 class="lippusi">Hallinta</h1>
+        <hr>
+      </nav>
+    </header>
+
+    <main class="scroll-area">
+      <div class="settings">
+
+        <section class="login-box" id="loginSection">
+          <h2>🔐 Admin kirjautuminen</h2>
+          <input type="email" id="adminEmail" class="login-input" placeholder="Sähköposti" autocomplete="username">
+          <input type="password" id="adminPassword" class="login-input" placeholder="Salasana" autocomplete="current-password">
+          <button id="loginBtn" class="login-btn">Kirjaudu sisään</button>
+          <div class="login-error" id="loginError"></div>
+        </section>
+
+        <div id="adminPanel" class="hidden">
+          <div class="user-info">
+            <div class="dot"></div>
+            <span id="userEmail">Kirjautunut</span>
+          </div>
+
+          <!-- VAIHDA PÄIVÄNVÄRI -->
+          <section class="admin-section">
+            <h2>🎨 Päivän väri</h2>
+            <a href="https://pvvarihsl.pages.dev" target="_blank" class="action-btn primary" style="margin-bottom: 0;">
+              🎨 Vaihda päivänväri täältä
+            </a>
+          </section>
+
+          <!-- TIEDOTTEET -->
+          <section class="admin-section">
+            <h2>📢 Tiedotteet</h2>
+            <textarea id="announcementText" class="announcement-input" placeholder="Kirjoita tiedote..."></textarea>
+            <button id="saveAnnouncementBtn" class="action-btn blue">📤 Lähetä tiedote</button>
+            <div class="status-msg" id="announcementStatus"></div>
+          </section>
+
+          <section class="admin-section">
+            <button id="logoutBtn" class="action-btn red">🚪 Kirjaudu ulos</button>
+          </section>
+        </div>
+
+      </div>
+    </main>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+      import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+      import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDo6e52Zb6y2ca3vVAW8JVgpKEJGtPE2n8",
+        authDomain: "paivanvari2026.firebaseapp.com",
+        databaseURL: "https://paivanvari2026-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "paivanvari2026",
+        storageBucket: "paivanvari2026.firebasestorage.app",
+        messagingSenderId: "112024049266",
+        appId: "1:112024049266:web:9f6e57c3a6dc0d3625d4eb"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getDatabase(app);
+
+      const loginSection = document.getElementById("loginSection");
+      const adminPanel = document.getElementById("adminPanel");
+      const loginError = document.getElementById("loginError");
+      const loginBtn = document.getElementById("loginBtn");
+      const userEmail = document.getElementById("userEmail");
+      const announcementStatus = document.getElementById("announcementStatus");
+
+      function showStatus(el, msg, type) {
+        el.textContent = msg;
+        el.className = "status-msg " + type + " show";
+        setTimeout(() => el.classList.remove("show"), 4000);
+      }
+
+      loginBtn.addEventListener("click", async () => {
+        const email = document.getElementById("adminEmail").value.trim();
+        const password = document.getElementById("adminPassword").value;
+
+        if (!email || !password) {
+          loginError.textContent = "Syötä sähköposti ja salasana";
+          loginError.classList.add("show");
+          return;
+        }
+
+        loginBtn.disabled = true;
+        loginBtn.textContent = "Kirjaudutaan...";
+
+        try {
+          await signInWithEmailAndPassword(auth, email, password);
+        } catch (error) {
+          let msg = "Virheelliset tunnukset";
+          if (error.code === "auth/user-not-found") msg = "Käyttäjää ei löydy";
+          else if (error.code === "auth/wrong-password") msg = "Väärä salasana";
+          else if (error.code === "auth/invalid-credential") msg = "Virheelliset tunnukset";
+          else if (error.code === "auth/configuration-not-found") msg = "Email/Password ei ole päällä Firebase Consolessa";
+          else if (error.code === "auth/operation-not-allowed") msg = "Email/Password ei ole päällä Firebase Consolessa";
+          loginError.textContent = msg;
+          loginError.classList.add("show");
+        } finally {
+          loginBtn.disabled = false;
+          loginBtn.textContent = "Kirjaudu sisään";
+        }
+      });
+
+      document.getElementById("adminPassword").addEventListener("keypress", (e) => {
+        if (e.key === "Enter") loginBtn.click();
+      });
+
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          loginSection.classList.add("hidden");
+          adminPanel.classList.remove("hidden");
+          userEmail.textContent = user.email;
+        } else {
+          loginSection.classList.remove("hidden");
+          adminPanel.classList.add("hidden");
+        }
+      });
+
+      document.getElementById("saveAnnouncementBtn").addEventListener("click", async () => {
+        const text = document.getElementById("announcementText").value.trim();
+        if (!text) {
+          showStatus(announcementStatus, "⚠️ Kirjoita tiedote!", "error");
+          return;
+        }
+        try {
+          const timestamp = Date.now();
+          await set(ref(db, 'tiedotteet/' + timestamp), {
+            viesti: text,
+            timestamp: timestamp,
+            admin: auth.currentUser?.email || "admin"
+          });
+          showStatus(announcementStatus, "✅ Lähetetty!", "success");
+          document.getElementById("announcementText").value = "";
+        } catch (error) {
+          showStatus(announcementStatus, "❌ Virhe: " + error.message, "error");
+        }
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        await signOut(auth);
+        document.getElementById("adminEmail").value = "";
+        document.getElementById("adminPassword").value = "";
+      });
+    </script>
+</body>
+</html>
