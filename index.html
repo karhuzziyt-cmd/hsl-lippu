@@ -4,8 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0">
     <title>HSL Lippu</title>
+    <meta name="description" content="HSL Lippu -mobiilisovellus">
+    <meta property="og:title" content="HSL Lippu">
+    <meta property="og:description" content="HSL Lippu -mobiilisovellus">
 
-    <link rel="manifest" href="js/manifest.json">
+    <link rel="manifest" href="/js/manifest.json">
     <meta name="theme-color" content="#ffffff">
 
     <meta name="mobile-web-app-capable" content="yes">
@@ -13,15 +16,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="HSL Lippu">
-    <link rel="apple-touch-icon" sizes="180x180" href="images/icon-180.png">
-    <link rel="apple-touch-icon" sizes="152x152" href="images/icon-180.png">
-    <link rel="apple-touch-icon" sizes="120x120" href="images/icon-180.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/icon-180.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="/images/icon-180.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="/images/icon-180.png">
 
-    <link rel="icon" type="image/png" sizes="64x64" href="images/favicon-64.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
-    <link rel="icon" type="image/png" sizes="512x512" href="images/icon-512.png">
+    <link rel="icon" type="image/png" sizes="64x64" href="/images/favicon-64.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/images/icon-512.png">
 
-    <link rel="stylesheet" href="css/index.css">
+    <link rel="stylesheet" href="/css/index.css">
 
     <style>
         #platformOverlay {
@@ -127,7 +130,7 @@
             .info-card { min-height: 80px; padding: 10px 12px; }
         }
 
-        /* ============ ALATOIMINNOT (QR + Hallinta + Nollaa) ============ */
+        /* ============ ALATOIMINNOT (Install + QR + Hallinta + Nollaa) ============ */
         .bottom-actions {
             display: flex;
             flex-direction: column;
@@ -163,6 +166,15 @@
             align-items: center;
         }
 
+        /* Install HSL -nappi — HSL Sininen */
+        .action-row-btn.install {
+            background: #007ac9;
+            border-color: #007ac9;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(0, 122, 201, 0.25);
+        }
+        .action-row-btn.install:hover { background: #0066a3; }
+
         /* QR-nappi — sama henki kuin admin-link */
         .action-row-btn.qr {
             background: #001a33;
@@ -191,13 +203,13 @@
             .action-row-btn { padding: 11px 12px; font-size: 13px; border-radius: 12px; }
         }
 
-        #resetModal {
+        #resetModal, #iosInstallModal {
             position: fixed; inset: 0; background: rgba(0,0,0,0.75);
             z-index: 99998; display: flex; align-items: center; justify-content: center;
             padding: 20px;
         }
-        #resetModal.hidden { display: none; }
-        #resetModal .modal-box {
+        #resetModal.hidden, #iosInstallModal.hidden { display: none; }
+        #resetModal .modal-box, #iosInstallModal .modal-box {
             background: #111; border: 1px solid #333; border-radius: 18px;
             padding: 22px 20px; max-width: 320px; width: 100%;
             text-align: center; color: #fff;
@@ -205,13 +217,17 @@
         }
         #resetModal h2 { font-size: 1rem; font-weight: 800; margin-bottom: 10px; color: #ef4444; }
         #resetModal p { font-size: 13px; color: #aaa; line-height: 1.5; margin-bottom: 18px; }
-        #resetModal .modal-actions { display: flex; gap: 8px; }
-        #resetModal button {
+        #resetModal .modal-actions, #iosInstallModal .modal-actions { display: flex; gap: 8px; }
+        #resetModal button, #iosInstallModal button {
             flex: 1; padding: 12px; border-radius: 11px; border: none;
             font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit;
         }
         #resetModal .btn-cancel { background: #222; color: #fff; }
         #resetModal .btn-confirm { background: #ef4444; color: #fff; }
+
+        #iosInstallModal h2 { font-size: 1.05rem; font-weight: 800; margin-bottom: 10px; color: #007ac9; }
+        #iosInstallModal p { font-size: 13px; color: #ddd; line-height: 1.6; margin-bottom: 18px; text-align: left; }
+        #iosInstallModal .btn-confirm { background: #007ac9; color: #fff; }
 
         @media (max-width: 380px) {
             .mode-btn { padding: 8px 6px !important; font-size: 12px !important; }
@@ -241,11 +257,25 @@
 
     <div id="resetModal" class="hidden">
         <div class="modal-box">
-            <h2>⚠Nollataanko tiedot?</h2>
+            <h2>⚠ Nollataanko tiedot?</h2>
             <p>Tämä poistaa kaikki liput, väriasetukset ja ostohistorian. Platform-valinta ja oma QR säilyvät.</p>
             <div class="modal-actions">
                 <button type="button" class="btn-cancel" id="resetCancel">Peruuta</button>
                 <button type="button" class="btn-confirm" id="resetConfirm">Nollaa</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="iosInstallModal" class="hidden">
+        <div class="modal-box">
+            <h2>📲 Install HSL kotinäytölle</h2>
+            <p>
+              1. Paina Safari-selaimen alareunasta <strong>Jaa (Share)</strong> -painiketta ⎙ / ⎋<br>
+              2. Selaa valikkoa ja valitse <strong>"Lisää Koti-valikkoon"</strong> (Add to Home Screen).<br>
+              3. Vahvista painamalla <strong>Lisää</strong>.
+            </p>
+            <div class="modal-actions">
+                <button type="button" class="btn-confirm" id="closeIosInstallModal">Selvä</button>
             </div>
         </div>
     </div>
@@ -315,6 +345,10 @@
         </section>
 
         <div class="bottom-actions">
+          <button type="button" id="installPwaBtn" class="action-row-btn install">
+            <span class="ar-icon">📲</span>
+            <span id="installBtnText">Install HSL</span>
+          </button>
           <a class="action-row-btn qr" href="qr.html">
             <span class="ar-icon"></span>
             <span>QR-työkalu</span>
@@ -566,6 +600,75 @@
       });
 
       // ==========================================
+      //  PWA INSTALL HSL -TOIMINNALLISUUS
+      // ==========================================
+      let deferredPrompt = null;
+      const installPwaBtn = document.getElementById("installPwaBtn");
+      const installBtnText = document.getElementById("installBtnText");
+      const iosInstallModal = document.getElementById("iosInstallModal");
+      const closeIosInstallModal = document.getElementById("closeIosInstallModal");
+
+      const isStandaloneMode = () => {
+        return window.matchMedia('(display-mode: standalone)').matches || 
+               window.navigator.standalone === true;
+      };
+
+      if (isStandaloneMode()) {
+        if (installBtnText) installBtnText.textContent = "HSL asennettu";
+        if (installPwaBtn) installPwaBtn.style.opacity = "0.75";
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (!isStandaloneMode() && installBtnText) {
+          installBtnText.textContent = "Install HSL";
+        }
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredPrompt = null;
+        if (installBtnText) installBtnText.textContent = "HSL asennettu";
+        if (installPwaBtn) installPwaBtn.style.opacity = "0.75";
+      });
+
+      if (installPwaBtn) {
+        installPwaBtn.addEventListener("click", async () => {
+          if (isStandaloneMode()) {
+            alert("HSL on jo asennettu kotinäytölle!");
+            return;
+          }
+
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === "accepted") {
+              if (installBtnText) installBtnText.textContent = "HSL asennettu";
+            }
+            deferredPrompt = null;
+            return;
+          }
+
+          const isIos = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
+          if (isIos) {
+            if (iosInstallModal) iosInstallModal.classList.remove("hidden");
+            return;
+          }
+
+          alert("Asenna HSL kotinäytölle avaamalla selaimen valikko (⋮ tai Jaa) ja valitsemalla 'Lisää aloitusnäyttöön' tai 'Asenna sovellus'.");
+        });
+      }
+
+      if (closeIosInstallModal && iosInstallModal) {
+        closeIosInstallModal.addEventListener("click", () => {
+          iosInstallModal.classList.add("hidden");
+        });
+        iosInstallModal.addEventListener("click", (e) => {
+          if (e.target === iosInstallModal) iosInstallModal.classList.add("hidden");
+        });
+      }
+
+      // ==========================================
       //  RENDERÖI LIPUT — monikko
       // ==========================================
       function renderTickets() {
@@ -695,7 +798,7 @@
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
-          navigator.serviceWorker.register("sw.js").catch(() => {});
+          navigator.serviceWorker.register("/sw.js").catch(() => {});
         });
       }
     </script>
