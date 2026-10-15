@@ -1,81 +1,42 @@
 {
+  "id": "/",
   "name": "HSL Lippu",
-  "short_name": "HSL Lippu",
-  "description": "HSL Lippu -sovellus",
-  "start_url": "/index.html",
+  "short_name": "HSL",
+  "description": "HSL Mobiilisovellus",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
-  "lang": "fi",
-  "dir": "ltr",
-  "categories": ["travel", "utilities"],
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
   "icons": [
     {
-      "src": "images/favicon-64.png",
+      "src": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrsKP-9qrDLQcuXL0nuOgpzYY6BMdPvQxgtzIL0VXzf1VKefeoNtSO9kI&s=10",
       "sizes": "64x64",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
-      "src": "images/icon-180.png",
+      "src": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrsKP-9qrDLQcuXL0nuOgpzYY6BMdPvQxgtzIL0VXzf1VKefeoNtSO9kI&s=10",
       "sizes": "180x180",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
-      "src": "images/icon-192.png",
+      "src": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrsKP-9qrDLQcuXL0nuOgpzYY6BMdPvQxgtzIL0VXzf1VKefeoNtSO9kI&s=10",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "images/icon-512.png",
+      "src": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrsKP-9qrDLQcuXL0nuOgpzYY6BMdPvQxgtzIL0VXzf1VKefeoNtSO9kI&s=10",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "images/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "images/icon-512.png",
+      "src": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrsKP-9qrDLQcuXL0nuOgpzYY6BMdPvQxgtzIL0VXzf1VKefeoNtSO9kI&s=10",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     }
-  ],
-  "shortcuts": [
-    {
-      "name": "Osta lippu",
-      "short_name": "Osta",
-      "description": "Avaa lippujen ostonäkymä",
-      "url": "/index.html",
-      "icons": [
-        {
-          "src": "images/icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "Lippusi",
-      "short_name": "Lippu",
-      "description": "Näytä lippusi",
-      "url": "/ticket.html",
-      "icons": [
-        {
-          "src": "images/icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
-    }
-  ],
-  "prefer_related_applications": false
+  ]
 }
