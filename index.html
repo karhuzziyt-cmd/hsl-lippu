@@ -4,9 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0">
     <title>HSL Lippu</title>
-    <meta name="description" content="HSL Lippu -mobiilisovellus">
+    <meta name="description" content="HSL Lippu - Moderni matkalippusovellus">
     <meta property="og:title" content="HSL Lippu">
-    <meta property="og:description" content="HSL Lippu -mobiilisovellus">
+    <meta property="og:description" content="HSL Lippu - Moderni matkalippusovellus">
 
     <link rel="manifest" href="/js/manifest.json">
     <meta name="theme-color" content="#ffffff">
@@ -14,7 +14,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="application-name" content="HSL Lippu">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="HSL Lippu">
     <link rel="apple-touch-icon" sizes="180x180" href="/images/icon-180.png">
     <link rel="apple-touch-icon" sizes="152x152" href="/images/icon-180.png">
@@ -24,241 +24,854 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png">
     <link rel="icon" type="image/png" sizes="512x512" href="/images/icon-512.png">
 
-    <link rel="stylesheet" href="/css/index.css">
+    <!-- Premium Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <style>
-        #platformOverlay {
-            position: fixed; inset: 0; background: #000; z-index: 99999;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            padding: 40px 24px; text-align: center; color: #fff;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        :root {
+            --accent: #007ac9;
+            --accent-glow: rgba(0, 122, 201, 0.45);
+            --bg-deep: #07090e;
+            --bg-card: rgba(16, 22, 36, 0.75);
+            --bg-card-hover: rgba(22, 30, 48, 0.85);
+            --border-glass: rgba(255, 255, 255, 0.09);
+            --border-glow: rgba(0, 122, 201, 0.35);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --text-muted: #64748b;
+            --radius-card: 20px;
+            --radius-btn: 14px;
         }
-        #platformOverlay.hidden { display: none; }
-        #platformOverlay h1 { font-size: 1.4rem; font-weight: 800; margin-bottom: 10px; }
-        #platformOverlay p { font-size: 14px; color: #888; margin-bottom: 30px; max-width: 300px; line-height: 1.5; }
-        #platformOverlay .btn-group { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 300px; }
-        #platformOverlay button {
-            width: 100%; padding: 16px; border-radius: 14px; border: none;
-            font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit;
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
         }
-        #platformOverlay .btn-android { background: #22c55e; color: #fff; }
-        #platformOverlay .btn-ios { background: #3b82f6; color: #fff; }
 
-        body.platform-android header { padding-top: env(safe-area-inset-top, 0px); background: #fff; }
-        body.platform-android header nav { background: #fff; }
-        body.platform-android .bottom-bar { padding-bottom: env(safe-area-inset-bottom, 0px); background: #fff; }
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+        }
 
-        /* ============ 2-SARAKKEINEN YLÄOSA ============ */
+        /* Ambient Dynamic Background Mesh */
+        .ambient-mesh {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .mesh-orb-1 {
+            position: absolute;
+            top: -120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 550px;
+            height: 400px;
+            background: radial-gradient(circle, var(--accent-glow) 0%, rgba(7, 9, 14, 0) 70%);
+            opacity: 0.85;
+            transition: background 0.6s ease;
+        }
+        .mesh-orb-2 {
+            position: absolute;
+            bottom: 80px;
+            right: -100px;
+            width: 380px;
+            height: 380px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+            opacity: 0.6;
+        }
+
+        /* App Container Wrapper */
+        .app-container {
+            width: 100%;
+            max-width: 460px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 1;
+            padding-bottom: 105px;
+        }
+
+        /* ============ HEADER ============ */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            padding-top: env(safe-area-inset-top, 10px);
+            background: rgba(7, 9, 14, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-glass);
+        }
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 18px;
+        }
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .brand-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent) 0%, #1e40af 100%);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 16px;
+            box-shadow: 0 4px 16px var(--accent-glow);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .brand-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .brand-name {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #fff;
+            line-height: 1.1;
+        }
+        .brand-sub {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        /* Platform Switch Pill */
+        .platform-switch {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 2px;
+            gap: 2px;
+        }
+        .platform-btn {
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 11px;
+            font-weight: 700;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .platform-btn.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        /* ============ MAIN CONTENT ============ */
+        main.scroll-area {
+            flex: 1;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* ============ INSTALL PWA HERO CARD ============ */
+        .install-hero-card {
+            background: linear-gradient(135deg, rgba(20, 30, 52, 0.85) 0%, rgba(12, 17, 30, 0.95) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: var(--radius-card);
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        .install-hero-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 140px;
+            height: 100%;
+            background: radial-gradient(circle at right, var(--accent-glow) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .install-hero-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .install-hero-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .install-hero-desc {
+            font-size: 12px;
+            color: var(--text-dim);
+            line-height: 1.35;
+        }
+        .action-row-btn.install {
+            padding: 11px 18px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent) 0%, #005f9e 100%);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 18px var(--accent-glow);
+            white-space: nowrap;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .action-row-btn.install:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 22px var(--accent-glow);
+        }
+        .action-row-btn.install:active {
+            transform: scale(0.96);
+        }
+
+        /* ============ TOP WIDGET GRID ============ */
         .top-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin: 0 14px 14px 14px;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 12px;
         }
-        @media (max-width: 380px) {
-            .top-grid { gap: 8px; margin: 0 12px 12px 12px; }
+        .widget-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-card);
+            padding: 16px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 104px;
+            position: relative;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            transition: border-color 0.2s;
+        }
+        .widget-box:hover {
+            border-color: rgba(255, 255, 255, 0.16);
         }
 
-        .info-card {
-            padding: 12px 14px;
-            border-radius: 14px;
-            background: #fff;
-            border: 1px solid #eaeaea;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        /* Today's Color Widget */
+        .today-color-card {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 14px;
+        }
+        .tc-orb-wrap {
+            position: relative;
+            flex-shrink: 0;
+        }
+        .tc-dot {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow), inset 0 2px 4px rgba(255, 255, 255, 0.4);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+        }
+        .tc-body {
+            flex: 1;
+            min-width: 0;
+        }
+        .widget-label {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+        .tc-hex {
+            font-size: 16px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 0.02em;
+            font-family: 'JetBrains Mono', monospace;
+            line-height: 1.1;
+        }
+        .tc-status {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-dim);
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .live-pulse {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 10px #22c55e;
+            display: inline-block;
+        }
+        .tc-badge {
+            font-size: 9px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 6px;
+            background: rgba(0, 122, 201, 0.25);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+        }
+
+        /* Announcement Widget */
+        .announcement-card {
             display: flex;
             flex-direction: column;
             justify-content: center;
-            min-height: 86px;
-            overflow: hidden;
         }
-
-        .today-color-card {
-            flex-direction: row;
+        .ac-top {
+            display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 6px;
+            margin-bottom: 6px;
         }
-        .today-color-card .tc-dot {
-            width: 34px; height: 34px; border-radius: 50%;
-            background: #007AC9; flex-shrink: 0;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.12);
-            transition: background 0.2s;
-        }
-        .today-color-card .tc-body { flex: 1; min-width: 0; }
-        .today-color-card .tc-label {
-            font-size: 10px; font-weight: 700; letter-spacing: 0.6px;
-            text-transform: uppercase; color: #9ca3af; margin-bottom: 1px;
-        }
-        .today-color-card .tc-hex {
-            font-size: 14px; font-weight: 800; color: #111;
-            letter-spacing: 0.3px;
-            font-family: 'SF Mono', Menlo, monospace;
-            line-height: 1.1;
-        }
-        .today-color-card .tc-status {
-            font-size: 10px; font-weight: 500; color: #6b7280;
-            margin-top: 2px; line-height: 1.3;
-        }
-        .today-color-card .tc-status .tc-green { color: #22c55e; font-weight: 600; }
-        .today-color-card .tc-badge {
-            display: inline-block; font-size: 9px; font-weight: 700;
-            letter-spacing: 0.4px; padding: 2px 6px; border-radius: 6px;
-            background: #f3f4f6; color: #9ca3af; margin-left: 3px;
-            vertical-align: middle;
-        }
-        .today-color-card .tc-badge.api { background: #eff6ff; color: #3b82f6; }
-
-        .announcement-card .ac-label {
-            font-size: 10px; font-weight: 700; letter-spacing: 0.6px;
-            text-transform: uppercase; color: #9ca3af; margin-bottom: 4px;
-        }
-        .announcement-card .ac-text {
-            font-size: 12px; font-weight: 500; color: #111;
-            line-height: 1.35;
+        .ac-text {
+            font-size: 12px;
+            font-weight: 500;
+            color: #e2e8f0;
+            line-height: 1.4;
             display: -webkit-box;
             -webkit-line-clamp: 3;
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
-        .announcement-card.empty .ac-text { color: #9ca3af; font-style: italic; }
-
-        @media (max-width: 380px) {
-            .today-color-card .tc-dot { width: 30px; height: 30px; }
-            .today-color-card .tc-hex { font-size: 13px; }
-            .today-color-card .tc-status { font-size: 9px; }
-            .announcement-card .ac-text { font-size: 11px; }
-            .info-card { min-height: 80px; padding: 10px 12px; }
+        .announcement-card.empty .ac-text {
+            color: var(--text-muted);
+            font-style: italic;
         }
 
-        /* ============ ALATOIMINNOT (Install + QR + Hallinta + Nollaa) ============ */
-        .bottom-actions {
+        /* ============ SECTION CARDS ============ */
+        .section-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-card);
+            padding: 18px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             display: flex;
             flex-direction: column;
+            gap: 16px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+        }
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .section-title {
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            color: #fff;
+            display: flex;
+            align-items: center;
             gap: 8px;
-            margin-top: 10px;
+        }
+        .color-status {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            padding: 3px 9px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+        .status-updated {
+            background: rgba(34, 197, 94, 0.15);
+            color: #4ade80;
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+        .status-manual {
+            background: rgba(0, 122, 201, 0.18);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.35);
         }
 
+        /* Color Mode Segmented Control */
+        .color-mode-toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius-btn);
+            padding: 4px;
+            gap: 4px;
+        }
+        .mode-btn {
+            padding: 10px;
+            border-radius: 10px;
+            border: none;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--text-dim);
+            background: transparent;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .mode-btn.active-auto {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+        }
+        .mode-btn.active-manual {
+            background: linear-gradient(135deg, var(--accent) 0%, #005f9e 100%);
+            color: #fff;
+            box-shadow: 0 4px 14px var(--accent-glow);
+        }
+
+        /* Color Swatches Grid */
+        .color-options {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 8px;
+            padding: 4px 0;
+        }
+        .color-swatch {
+            aspect-ratio: 1;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+        .color-swatch:hover:not(:disabled) {
+            transform: scale(1.2);
+            z-index: 5;
+        }
+        .color-swatch.active {
+            border-color: #ffffff;
+            box-shadow: 0 0 0 2px rgba(7, 9, 14, 0.8), 0 0 16px currentColor;
+            transform: scale(1.25);
+            z-index: 10;
+        }
+        .color-swatch:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            filter: grayscale(25%);
+        }
+        .color-swatch.active:disabled {
+            opacity: 1;
+            filter: none;
+        }
+
+        /* ============ TICKET CARDS ============ */
+        .ticket-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .ticket-card {
+            background: rgba(8, 12, 22, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+            transition: border-color 0.2s ease;
+        }
+        .ticket-card:hover {
+            border-color: rgba(255, 255, 255, 0.16);
+        }
+        .ticket-row-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .ticket-badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .ticket-idx {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ticket-label {
+            font-size: 13px;
+            font-weight: 800;
+            color: #f1f5f9;
+        }
+        .remove-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+        }
+        .remove-btn:hover {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        .ticket-row-bottom {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr 0.9fr;
+            gap: 8px;
+        }
+
+        /* Age Segmented Control */
+        .age-toggle {
+            display: flex;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-btn);
+            padding: 3px;
+        }
+        .age-btn {
+            flex: 1;
+            padding: 8px 4px;
+            font-size: 11px;
+            font-weight: 700;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: center;
+        }
+        .age-btn.active {
+            background: rgba(255, 255, 255, 0.16);
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Select Elements */
+        .select-wrapper {
+            position: relative;
+        }
+        .type-select, .zone-select {
+            width: 100%;
+            height: 38px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: var(--radius-btn);
+            color: #f8fafc;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 0 26px 0 10px;
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            transition: border-color 0.15s ease;
+        }
+        .type-select:focus, .zone-select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-glow);
+        }
+        .type-select option, .zone-select option {
+            background: #0f172a;
+            color: #fff;
+        }
+        .select-arrow {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            font-size: 9px;
+            color: var(--text-muted);
+        }
+
+        /* Add Ticket Button */
+        .add-ticket-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: var(--radius-btn);
+            border: 1px dashed rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.03);
+            color: #cbd5e1;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .add-ticket-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.35);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        /* ============ QUICK ACTIONS ============ */
+        .bottom-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
         .action-row-btn {
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
-            width: 100%;
-            padding: 13px 14px;
-            border-radius: 14px;
-            font-weight: 700;
-            font-size: 14px;
+            padding: 14px 16px;
+            border-radius: var(--radius-btn);
+            font-weight: 800;
+            font-size: 13px;
             cursor: pointer;
             font-family: inherit;
             text-align: center;
             box-sizing: border-box;
             text-decoration: none;
-            border: 1px solid;
-            transition: transform 0.1s, background 0.15s, border-color 0.15s;
-            line-height: 1;
+            border: 1px solid var(--border-glass);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        .action-row-btn:active { transform: scale(0.98); }
-
-        .action-row-btn .ar-icon {
-            font-size: 15px;
-            line-height: 1;
-            display: inline-flex;
-            align-items: center;
+        .action-row-btn:active {
+            transform: scale(0.97);
         }
-
-        /* Install HSL -nappi — HSL Sininen */
-        .action-row-btn.install {
-            background: #007ac9;
-            border-color: #007ac9;
-            color: #fff;
-            box-shadow: 0 2px 8px rgba(0, 122, 201, 0.25);
-        }
-        .action-row-btn.install:hover { background: #0066a3; }
-
-        /* QR-nappi — sama henki kuin admin-link */
         .action-row-btn.qr {
-            background: #001a33;
-            border-color: #3b82f6;
-            color: #3b82f6;
+            background: rgba(23, 37, 84, 0.7);
+            border-color: rgba(59, 130, 246, 0.3);
+            color: #60a5fa;
         }
-        .action-row-btn.qr:hover { background: #002a55; }
-
-        /* Hallinta-nappi — perus */
+        .action-row-btn.qr:hover {
+            background: rgba(30, 58, 138, 0.85);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
         .action-row-btn.admin {
-            background: #111;
-            border-color: #333;
+            background: rgba(255, 255, 255, 0.05);
+            color: #e2e8f0;
+        }
+        .action-row-btn.admin:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .action-row-btn.reset {
+            grid-column: span 2;
+            background: rgba(45, 14, 18, 0.6);
+            border-color: rgba(239, 68, 68, 0.25);
+            color: #f87171;
+            padding: 12px;
+            font-size: 13px;
+        }
+        .action-row-btn.reset:hover {
+            background: rgba(65, 18, 24, 0.8);
+            border-color: rgba(239, 68, 68, 0.45);
+        }
+
+        /* ============ FLOATING BOTTOM DOCK ============ */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            padding: 14px 18px;
+            padding-bottom: max(16px, env(safe-area-inset-bottom));
+            background: linear-gradient(to top, rgba(7, 9, 14, 0.98) 75%, rgba(7, 9, 14, 0));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            z-index: 50;
+        }
+        .dock-container {
+            width: 100%;
+            max-width: 460px;
+        }
+        .buy-btn {
+            width: 100%;
+            height: 54px;
+            border-radius: var(--radius-btn);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: linear-gradient(135deg, var(--accent) 0%, #005f9e 100%);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: -0.01em;
+            cursor: pointer;
+            box-shadow: 0 8px 30px var(--accent-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .buy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 36px var(--accent-glow);
+        }
+        .buy-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* ============ MODALS ============ */
+        #platformOverlay, #resetModal, #iosInstallModal {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 7, 12, 0.85);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            opacity: 1;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+        #platformOverlay.hidden, #resetModal.hidden, #iosInstallModal.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .modal-box {
+            background: #0f172a;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            padding: 26px 22px;
+            max-width: 330px;
+            width: 100%;
+            text-align: center;
+            color: #fff;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            transform: scale(1);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-box h1, .modal-box h2 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-bottom: 8px;
             color: #fff;
         }
-        .action-row-btn.admin:hover { background: #1a1a1a; }
-
-        /* Nollaa-nappi — punainen, mutta yhtä sliikki */
-        .action-row-btn.reset {
-            background: #1a0000;
-            border-color: #ef4444;
-            color: #ef4444;
+        .modal-box p {
+            font-size: 13px;
+            color: var(--text-dim);
+            line-height: 1.55;
+            margin-bottom: 22px;
         }
-        .action-row-btn.reset:hover { background: #330000; }
-
-        @media (max-width: 380px) {
-            .action-row-btn { padding: 11px 12px; font-size: 13px; border-radius: 12px; }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
         }
-
-        #resetModal, #iosInstallModal {
-            position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-            z-index: 99998; display: flex; align-items: center; justify-content: center;
-            padding: 20px;
+        .modal-box button {
+            flex: 1;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.15s ease;
         }
-        #resetModal.hidden, #iosInstallModal.hidden { display: none; }
-        #resetModal .modal-box, #iosInstallModal .modal-box {
-            background: #111; border: 1px solid #333; border-radius: 18px;
-            padding: 22px 20px; max-width: 320px; width: 100%;
-            text-align: center; color: #fff;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        .btn-cancel {
+            background: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
         }
-        #resetModal h2 { font-size: 1rem; font-weight: 800; margin-bottom: 10px; color: #ef4444; }
-        #resetModal p { font-size: 13px; color: #aaa; line-height: 1.5; margin-bottom: 18px; }
-        #resetModal .modal-actions, #iosInstallModal .modal-actions { display: flex; gap: 8px; }
-        #resetModal button, #iosInstallModal button {
-            flex: 1; padding: 12px; border-radius: 11px; border: none;
-            font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit;
+        .btn-confirm {
+            background: #ef4444;
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
         }
-        #resetModal .btn-cancel { background: #222; color: #fff; }
-        #resetModal .btn-confirm { background: #ef4444; color: #fff; }
-
-        #iosInstallModal h2 { font-size: 1.05rem; font-weight: 800; margin-bottom: 10px; color: #007ac9; }
-        #iosInstallModal p { font-size: 13px; color: #ddd; line-height: 1.6; margin-bottom: 18px; text-align: left; }
-        #iosInstallModal .btn-confirm { background: #007ac9; color: #fff; }
-
-        @media (max-width: 380px) {
-            .mode-btn { padding: 8px 6px !important; font-size: 12px !important; }
-            .section-heading h2 { font-size: 0.95rem; }
-            .color-status { font-size: 10px; padding: 3px 7px; }
-            .color-swatch { width: 34px; height: 34px; }
-            .add-ticket-btn { padding: 10px; font-size: 13px; }
-            .buy-btn { padding: 13px; font-size: 15px; }
+        .btn-android {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #fff;
+            margin-bottom: 10px;
+            width: 100%;
         }
-        @media (max-height: 700px) {
-            .settings { padding-top: 8px; padding-bottom: 8px; }
-            .section { margin-bottom: 10px; }
-            .top-grid { margin-bottom: 10px; }
+        .btn-ios {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: #fff;
+            width: 100%;
         }
     </style>
 </head>
 
 <body>
-    <div id="platformOverlay">
-        <h1> Valitse laitteesi</h1>
-        <p>Jotta sovellus näkyy oikein, kerro kumpaa käytät.</p>
-        <div class="btn-group">
+    <!-- Ambient Background -->
+    <div class="ambient-mesh">
+        <div class="mesh-orb-1"></div>
+        <div class="mesh-orb-2"></div>
+    </div>
+
+    <!-- Platform Selector Overlay (Hidden by default to prevent blocking, accessible via header) -->
+    <div id="platformOverlay" class="hidden">
+        <div class="modal-box">
+            <h1> Valitse laitteesi</h1>
+            <p>Optimoidaan sovelluksen näkymä ja toiminnot laitteellesi sopivaksi.</p>
             <button type="button" class="btn-android" data-platform="android"> Käytän Androidia</button>
             <button type="button" class="btn-ios" data-platform="ios"> Käytän iOS:ää</button>
         </div>
     </div>
 
+    <!-- Reset Modal -->
     <div id="resetModal" class="hidden">
         <div class="modal-box">
-            <h2>⚠ Nollataanko tiedot?</h2>
-            <p>Tämä poistaa kaikki liput, väriasetukset ja ostohistorian. Platform-valinta ja oma QR säilyvät.</p>
+            <h2 style="color: #ef4444;"> Nollataanko tiedot?</h2>
+            <p>Tämä poistaa tallennetut liput, väriasetukset ja ostohistorian. Laitevalinta ja oma QR säilytetään.</p>
             <div class="modal-actions">
                 <button type="button" class="btn-cancel" id="resetCancel">Peruuta</button>
                 <button type="button" class="btn-confirm" id="resetConfirm">Nollaa</button>
@@ -266,109 +879,156 @@
         </div>
     </div>
 
+    <!-- iOS Install Guide Modal -->
     <div id="iosInstallModal" class="hidden">
         <div class="modal-box">
-            <h2>📲 Install HSL kotinäytölle</h2>
-            <p>
-              1. Paina Safari-selaimen alareunasta <strong>Jaa (Share)</strong> -painiketta ⎙ / ⎋<br>
-              2. Selaa valikkoa ja valitse <strong>"Lisää Koti-valikkoon"</strong> (Add to Home Screen).<br>
-              3. Vahvista painamalla <strong>Lisää</strong>.
+            <h2 style="color: #38bdf8;">Asenna kotinäytölle</h2>
+            <p style="text-align: left;">
+                1. Paina Safari-selaimen alareunasta <strong>Jaa (Share)</strong> -painiketta ⎙ / ⎋<br><br>
+                2. Vieritä alaspäin ja valitse <strong>"Lisää Koti-valikkoon"</strong> (Add to Home Screen).<br><br>
+                3. Vahvista painamalla <strong>Lisää</strong>.
             </p>
             <div class="modal-actions">
-                <button type="button" class="btn-confirm" id="closeIosInstallModal">Selvä</button>
+                <button type="button" class="btn-confirm" id="closeIosInstallModal" style="background: var(--accent); width: 100%;">Selvä</button>
             </div>
         </div>
     </div>
 
-    <header>
-      <nav>
-        <h1 class="ostalippu">Osta lippu</h1>
-        <a class="lippusi-link" href="/ticket" style="display: contents; text-decoration: none; color: inherit">
-          <h1 class="lippusi">Lippusi</h1>
-        </a>
-        <hr>
-      </nav>
-    </header>
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <nav>
+                <div class="nav-brand">
+                    <div class="brand-badge">H</div>
+                    <div class="brand-info">
+                        <span class="brand-name">LiputHSL</span>
+                        <span class="brand-sub">HSL Feikkilippu</span>
+                    </div>
+                </div>
 
-    <main class="scroll-area">
-      <div class="settings">
+                <!-- Platform Quick Toggle -->
+                <div class="platform-switch">
+                    <button type="button" class="platform-btn" id="platBtnAndroid" data-platform="android">Android</button>
+                    <button type="button" class="platform-btn" id="platBtnIos" data-platform="ios">iOS</button>
+                </div>
+            </nav>
+        </header>
 
-        <div class="top-grid">
-          <div class="info-card today-color-card">
-            <div class="tc-dot" id="tcDot"></div>
-            <div class="tc-body">
-              <div class="tc-label">Today's color</div>
-              <div class="tc-hex" id="tcHex">#007AC9</div>
-              <div class="tc-status" id="tcStatus">
-                <span class="tc-green">●</span> until <span id="tcTime">4:30</span>
-                <span class="tc-badge api">API</span>
-              </div>
+        <!-- Main Scroll Area -->
+        <main class="scroll-area">
+            <!-- Install HSL Hero Banner -->
+            <div class="install-hero-card">
+                <div class="install-hero-text">
+                    <span class="install-hero-title"> Install HSL</span>
+                    <span class="install-hero-desc">Asenna fullscreenina kotinäytölle (for android users)</span>
+                </div>
+                <button type="button" id="installPwaBtn" class="action-row-btn install">
+                    <span id="installBtnText">Asenna</span>
+                </button>
             </div>
-          </div>
 
-          <div class="info-card announcement-card empty" id="announcementCard">
-            <div class="ac-label"> Tiedote</div>
-            <div class="ac-text" id="acText">Ei tiedotteita</div>
-          </div>
-        </div>
+            <!-- Top Grid Widgets: Today's color & Announcement -->
+            <div class="top-grid">
+                <div class="widget-box today-color-card">
+                    <div class="tc-orb-wrap">
+                        <div class="tc-dot" id="tcDot"></div>
+                    </div>
+                    <div class="tc-body">
+                        <div class="widget-label">Päivän väri</div>
+                        <div class="tc-hex" id="tcHex">#007AC9</div>
+                        <div class="tc-status" id="tcStatus">
+                            <span class="live-pulse"></span> until <span id="tcTime">4:30</span>
+                            <span class="tc-badge">API</span>
+                        </div>
+                    </div>
+                </div>
 
-        <section class="section">
-          <div class="section-heading">
-            <h2>Lipun väri</h2>
-            <span id="colorStatus" class="color-status status-updated">AUTO</span>
-          </div>
+                <div class="widget-box announcement-card empty" id="announcementCard">
+                    <div class="ac-top">
+                        <span></span>
+                        <span class="widget-label">Tiedote</span>
+                    </div>
+                    <div class="ac-text" id="acText">Ei tiedotteita</div>
+                </div>
+            </div>
 
-          <div class="color-mode-toggle" style="display: flex; gap: 8px; margin-bottom: 12px;">
-            <button type="button" id="autoColorBtn" class="mode-btn" style="flex: 1; padding: 10px; border-radius: 12px; border: 1px solid #22c55e; background: #22c55e; color: #fff; cursor: pointer; font-weight: 600;">Autoväri</button>
-            <button type="button" id="manualColorBtn" class="mode-btn" style="flex: 1; padding: 10px; border-radius: 12px; border: 1px solid #333; background: #111; color: #fff; cursor: pointer; font-weight: 600;">Manuaali</button>
-          </div>
+            <!-- Color Configuration Card -->
+            <section class="section-card">
+                <div class="section-head">
+                    <h2 class="section-title"> Lipun väri</h2>
+                    <span id="colorStatus" class="color-status status-updated">AUTO</span>
+                </div>
 
-          <div class="color-options" id="colorOptions">
-            <button type="button" class="color-swatch active" data-value="Blue" style="background-color: #007ac9"></button>
-            <button type="button" class="color-swatch" data-value="LightBlue" style="background-color: #01b9e3"></button>
-            <button type="button" class="color-swatch" data-value="Yellow" style="background-color: #fed100"></button>
-            <button type="button" class="color-swatch" data-value="Orange" style="background-color: #ff6319"></button>
-            <button type="button" class="color-swatch" data-value="Pink" style="background-color: #f89dd0"></button>
-            <button type="button" class="color-swatch" data-value="Red" style="background-color: #d90349"></button>
-            <button type="button" class="color-swatch" data-value="Purple" style="background-color: #8c4798"></button>
-            <button type="button" class="color-swatch" data-value="Green" style="background-color: #00985f"></button>
-            <button type="button" class="color-swatch" data-value="Lime" style="background-color: #64be1e"></button>
-          </div>
-        </section>
+                <div class="color-mode-toggle">
+                    <button type="button" id="autoColorBtn" class="mode-btn active-auto"> Autoväri</button>
+                    <button type="button" id="manualColorBtn" class="mode-btn"> Manuaali</button>
+                </div>
 
-        <section class="section">
-          <h2>Liput</h2>
-          <div class="ticket-list" id="ticketList"></div>
-          <button type="button" class="add-ticket-btn" id="addTicketBtn">
-            <span class="plus">+</span> Lisää lippu
-          </button>
-        </section>
+                <div class="color-options" id="colorOptions">
+                    <button type="button" class="color-swatch active" data-value="Blue" style="background-color: #007ac9; color: #007ac9;" aria-label="Sininen"></button>
+                    <button type="button" class="color-swatch" data-value="LightBlue" style="background-color: #01b9e3; color: #01b9e3;" aria-label="Vaaleansininen"></button>
+                    <button type="button" class="color-swatch" data-value="Yellow" style="background-color: #fed100; color: #fed100;" aria-label="Keltainen"></button>
+                    <button type="button" class="color-swatch" data-value="Orange" style="background-color: #ff6319; color: #ff6319;" aria-label="Oranssi"></button>
+                    <button type="button" class="color-swatch" data-value="Pink" style="background-color: #f89dd0; color: #f89dd0;" aria-label="Vaaleanpunainen"></button>
+                    <button type="button" class="color-swatch" data-value="Red" style="background-color: #d90349; color: #d90349;" aria-label="Punainen"></button>
+                    <button type="button" class="color-swatch" data-value="Purple" style="background-color: #8c4798; color: #8c4798;" aria-label="Violetti"></button>
+                    <button type="button" class="color-swatch" data-value="Green" style="background-color: #00985f; color: #00985f;" aria-label="Vihreä"></button>
+                    <button type="button" class="color-swatch" data-value="Lime" style="background-color: #64be1e; color: #64be1e;" aria-label="Lime"></button>
+                </div>
+            </section>
 
-        <div class="bottom-actions">
-          <button type="button" id="installPwaBtn" class="action-row-btn install">
-            <span class="ar-icon">📲</span>
-            <span id="installBtnText">Install HSL</span>
-          </button>
-          <a class="action-row-btn qr" href="qr.html">
-            <span class="ar-icon"></span>
-            <span>QR-työkalu</span>
-          </a>
-          <a class="action-row-btn admin" href="admin.html">
-            <span class="ar-icon">⚙</span>
-            <span>Hallinta</span>
-          </a>
-          <button type="button" id="resetStorageBtn" class="action-row-btn reset">
-            <span class="ar-icon">️</span>
-            <span>Reset the app</span>
-          </button>
-        </div>
+            <!-- Tickets Configuration Card -->
+            <section class="section-card">
+                <div class="section-head">
+                    <h2 class="section-title"> Matkaliput</h2>
+                </div>
 
-      </div>
-    </main>
+                <div class="ticket-list" id="ticketList"></div>
 
+                <button type="button" class="add-ticket-btn" id="addTicketBtn">
+                    <span>+</span> Lisää toinen lippu
+                </button>
+            </section>
+
+            <!-- Bottom Actions -->
+            <div class="bottom-actions">
+                <a class="action-row-btn qr" href="qr.html">
+                    <span></span> QR-työkalu
+                </a>
+                <a class="action-row-btn admin" href="admin.html">
+                    <span></span> Hallinta
+                </a>
+                <button type="button" id="resetStorageBtn" class="action-row-btn reset">
+                    <span></span> Reset the app
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Hidden lippusi link for programmatic access -->
+    <a class="lippusi-link" href="/ticket" style="display: none;"></a>
+
+    <!-- Sticky Bottom Dock -->
     <div class="bottom-bar">
-      <button type="button" class="buy-btn" id="buyBtn">Lippusi</button>
+        <div class="dock-container">
+            <button type="button" class="buy-btn" id="buyBtn">
+                <span></span>
+                <span>Avaa lippusi</span>
+            </button>
+        </div>
     </div>
+
+    <script>
+      // Clear any outdated service worker caches immediately
+      if ("caches" in window) {
+        caches.keys().then((keys) => {
+          keys.forEach((k) => {
+            if (k !== 'hsl-lippu-v3') caches.delete(k);
+          });
+        });
+      }
+    </script>
 
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
@@ -403,6 +1063,18 @@
         '#64BE1E': 'Lime', '#64BE1F': 'Lime', '#63BE1E': 'Lime'
       };
 
+      const COLOR_HEX_MAP = {
+        'Blue': '#007AC9',
+        'LightBlue': '#01B9E3',
+        'Yellow': '#FED100',
+        'Orange': '#FF6319',
+        'Pink': '#F89DD0',
+        'Red': '#D90349',
+        'Purple': '#8C4798',
+        'Green': '#00985F',
+        'Lime': '#64BE1E'
+      };
+
       let ticketColor = "Blue";
       let colorMode = "auto";
       let isColorLocked = true;
@@ -410,9 +1082,19 @@
 
       const ZONES = ["AB", "ABC", "ABCD", "ABCDE", "BC", "BCD", "BCDE", "CD", "CDE", "DE"];
 
-      // ==========================================
-      //  TICKETS — monikko sallittu
-      // ==========================================
+      function hexToRgba(hex, alpha = 0.45) {
+        const m = hex.replace('#', '').match(/.{2}/g);
+        if (!m || m.length !== 3) return `rgba(0, 122, 201, ${alpha})`;
+        return `rgba(${parseInt(m[0], 16)}, ${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${alpha})`;
+      }
+
+      function applyDynamicAccent(hex) {
+        const upper = hex.toUpperCase();
+        document.documentElement.style.setProperty('--accent', upper);
+        document.documentElement.style.setProperty('--accent-glow', hexToRgba(upper, 0.45));
+      }
+
+      // Load tickets
       let tickets;
       try {
         const parsed = JSON.parse(localStorage.getItem("tickets"));
@@ -456,28 +1138,37 @@
 
         const h = String(next.getHours()).padStart(2, "0");
         const m = String(next.getMinutes()).padStart(2, "0");
-        tcStatus.innerHTML = `<span class="tc-green">●</span> until ${parseInt(h)}:${m} <span class="tc-badge api">API</span>`;
+        tcStatus.innerHTML = `<span class="live-pulse"></span> until ${parseInt(h)}:${m} <span class="tc-badge">API</span>`;
       }
 
+      // Platform selection
       const platformOverlay = document.getElementById("platformOverlay");
-      const savedPlatform = localStorage.getItem("platform");
+      const platBtnAndroid = document.getElementById("platBtnAndroid");
+      const platBtnIos = document.getElementById("platBtnIos");
+
+      const detected = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) ? 'ios' : 'android';
+      let currentPlatform = localStorage.getItem("platform") || detected;
+      localStorage.setItem("platform", currentPlatform);
 
       function applyPlatformClass(platform) {
         document.body.classList.remove("platform-android", "platform-ios");
-        if (platform === "android") document.body.classList.add("platform-android");
-        else if (platform === "ios") document.body.classList.add("platform-ios");
+        if (platform === "android") {
+          document.body.classList.add("platform-android");
+          platBtnAndroid.classList.add("active");
+          platBtnIos.classList.remove("active");
+        } else {
+          document.body.classList.add("platform-ios");
+          platBtnIos.classList.add("active");
+          platBtnAndroid.classList.remove("active");
+        }
       }
 
-      if (savedPlatform) {
-        applyPlatformClass(savedPlatform);
-        platformOverlay.classList.add("hidden");
-      } else {
-        platformOverlay.classList.remove("hidden");
-      }
+      applyPlatformClass(currentPlatform);
 
-      platformOverlay.querySelectorAll("button[data-platform]").forEach(btn => {
+      document.querySelectorAll("[data-platform]").forEach(btn => {
         btn.addEventListener("click", () => {
           const platform = btn.dataset.platform;
+          currentPlatform = platform;
           localStorage.setItem("platform", platform);
           applyPlatformClass(platform);
           platformOverlay.classList.add("hidden");
@@ -491,23 +1182,21 @@
           btn.disabled = isColorLocked && !isActive;
           btn.setAttribute("aria-disabled", String(btn.disabled));
         });
+        const currentHex = COLOR_HEX_MAP[ticketColor] || currentFirebaseHex;
+        applyDynamicAccent(currentHex);
       }
 
       function updateModeUI() {
         if (colorMode === "auto") {
-          autoColorBtn.style.background = "#22c55e";
-          autoColorBtn.style.borderColor = "#22c55e";
-          manualColorBtn.style.background = "#111";
-          manualColorBtn.style.borderColor = "#333";
+          autoColorBtn.className = "mode-btn active-auto";
+          manualColorBtn.className = "mode-btn";
           colorStatus.textContent = "AUTO";
           colorStatus.className = "color-status status-updated";
           isColorLocked = true;
         } else {
-          autoColorBtn.style.background = "#111";
-          autoColorBtn.style.borderColor = "#333";
-          manualColorBtn.style.background = "#007ac9";
-          manualColorBtn.style.borderColor = "#007ac9";
-          colorStatus.textContent = "MANUAL";
+          autoColorBtn.className = "mode-btn";
+          manualColorBtn.className = "mode-btn active-manual";
+          colorStatus.textContent = "MANUAALI";
           colorStatus.className = "color-status status-manual";
           isColorLocked = false;
         }
@@ -521,7 +1210,6 @@
         let name = COLOR_MAP[hex] || findClosestColor(hex);
         if (!name) return;
         ticketColor = name;
-        document.documentElement.style.setProperty('--firebase-accent', hex);
         updateTodayColorCard(hex);
         if (colorMode === "auto") renderColor();
       });
@@ -599,43 +1287,40 @@
         setTimeout(() => window.location.reload(), 300);
       });
 
-      // ==========================================
-      //  PWA INSTALL HSL -TOIMINNALLISUUS
-      // ==========================================
+      // PWA Install
       let deferredPrompt = null;
       const installPwaBtn = document.getElementById("installPwaBtn");
       const installBtnText = document.getElementById("installBtnText");
       const iosInstallModal = document.getElementById("iosInstallModal");
       const closeIosInstallModal = document.getElementById("closeIosInstallModal");
 
-      const isStandaloneMode = () => {
+      const isStandalone = () => {
         return window.matchMedia('(display-mode: standalone)').matches || 
                window.navigator.standalone === true;
       };
 
-      if (isStandaloneMode()) {
-        if (installBtnText) installBtnText.textContent = "HSL asennettu";
+      if (isStandalone()) {
+        if (installBtnText) installBtnText.textContent = "Asennettu ✓";
         if (installPwaBtn) installPwaBtn.style.opacity = "0.75";
       }
 
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
         deferredPrompt = e;
-        if (!isStandaloneMode() && installBtnText) {
-          installBtnText.textContent = "Install HSL";
+        if (!isStandalone() && installBtnText) {
+          installBtnText.textContent = "Asenna";
         }
       });
 
       window.addEventListener("appinstalled", () => {
         deferredPrompt = null;
-        if (installBtnText) installBtnText.textContent = "HSL asennettu";
-        if (installPwaBtn) installPwaBtn.style.opacity = "0.75";
+        if (installBtnText) installBtnText.textContent = "Asennettu ✓";
       });
 
       if (installPwaBtn) {
         installPwaBtn.addEventListener("click", async () => {
-          if (isStandaloneMode()) {
-            alert("HSL on jo asennettu kotinäytölle!");
+          if (isStandalone()) {
+            alert("Sovellus on jo asennettu kotinäytölle!");
             return;
           }
 
@@ -643,7 +1328,7 @@
             deferredPrompt.prompt();
             const { outcome } = await deferredPrompt.userChoice;
             if (outcome === "accepted") {
-              if (installBtnText) installBtnText.textContent = "HSL asennettu";
+              if (installBtnText) installBtnText.textContent = "Asennettu ✓";
             }
             deferredPrompt = null;
             return;
@@ -655,7 +1340,7 @@
             return;
           }
 
-          alert("Asenna HSL kotinäytölle avaamalla selaimen valikko (⋮ tai Jaa) ja valitsemalla 'Lisää aloitusnäyttöön' tai 'Asenna sovellus'.");
+          alert("Asenna avaamalla selaimen valikko (⋮ tai Jaa) ja valitsemalla 'Lisää aloitusnäyttöön' tai 'Asenna sovellus'.");
         });
       }
 
@@ -668,41 +1353,47 @@
         });
       }
 
-      // ==========================================
-      //  RENDERÖI LIPUT — monikko
-      // ==========================================
+      // Render Tickets
       function renderTickets() {
         ticketList.innerHTML = "";
 
         tickets.forEach((ticket, index) => {
-          const row = document.createElement("div");
-          row.className = "ticket-row";
+          const card = document.createElement("div");
+          card.className = "ticket-card";
 
-          // Poistonappi näkyy vain jos on enemmän kuin 1 lippu
           const removeBtnHtml = tickets.length > 1
-            ? `<button type="button" class="remove-btn" data-index="${index}" aria-label="Poista lippu">×</button>`
+            ? `<button type="button" class="remove-btn" data-index="${index}" aria-label="Poista lippu">✕</button>`
             : "";
 
-          row.innerHTML = `
+          card.innerHTML = `
             <div class="ticket-row-top">
-              <span class="ticket-label">Lippu ${index + 1}</span>
+              <div class="ticket-badge-pill">
+                <span class="ticket-idx">${index + 1}</span>
+                <span class="ticket-label">Lippu ${index + 1}</span>
+              </div>
               ${removeBtnHtml}
             </div>
             <div class="ticket-row-bottom">
               <div class="age-toggle" data-index="${index}">
                 <button type="button" class="age-btn ${ticket.ageGroup === "Adult" ? "active" : ""}" data-age="Adult">Aikuinen</button>
-                <button type="button" class="age-btn ${ticket.ageGroup === "Child" ? "active" : ""}" data-age="Child">Lapsi 1-17</button>
+                <button type="button" class="age-btn ${ticket.ageGroup === "Child" ? "active" : ""}" data-age="Child">Lapsi</button>
               </div>
-              <select class="type-select" data-index="${index}">
-                <option value="single" ${ticket.type === "single" ? "selected" : ""}>Kertalippu</option>
-                <option value="season" ${ticket.type === "season" ? "selected" : ""}>Kausilippu</option>
-              </select>
-              <select class="zone-select" data-index="${index}">
-                ${ZONES.map((z) => `<option value="${z}" ${z === ticket.zone ? "selected" : ""}>${z}</option>`).join("")}
-              </select>
+              <div class="select-wrapper">
+                <select class="type-select" data-index="${index}">
+                  <option value="single" ${ticket.type === "single" ? "selected" : ""}>Kertalippu</option>
+                  <option value="season" ${ticket.type === "season" ? "selected" : ""}>Kausilippu</option>
+                </select>
+                <span class="select-arrow">▼</span>
+              </div>
+              <div class="select-wrapper">
+                <select class="zone-select" data-index="${index}">
+                  ${ZONES.map((z) => `<option value="${z}" ${z === ticket.zone ? "selected" : ""}>${z}</option>`).join("")}
+                </select>
+                <span class="select-arrow">▼</span>
+              </div>
             </div>
           `;
-          ticketList.appendChild(row);
+          ticketList.appendChild(card);
         });
       }
 
@@ -739,9 +1430,6 @@
         renderTickets();
       });
 
-      // ==========================================
-      //  OSTO — luo JOKAISELLE lipulle uudet QR-arvot
-      // ==========================================
       function openTickets() {
         const now = new Date();
         const purchaseTime = String(now.getHours()).padStart(2, "0") + String(now.getMinutes()).padStart(2, "0");
