@@ -18,12 +18,17 @@
     <meta name="apple-mobile-web-app-title" content="HSL Lippu">
     <link rel="apple-touch-icon" sizes="180x180" href="images/icon-180.png">
     <link rel="apple-touch-icon" sizes="152x152" href="images/icon-180.png">
-    <link rel="apple-touch-icon" sizes="120x120" href="images/icon-180.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="images/icon-120.png">
 
     <!-- Favicon -->
     <link rel="icon" type="image/png" sizes="64x64" href="images/favicon-64.png">
     <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
     <link rel="icon" type="image/png" sizes="512x512" href="images/icon-512.png">
+
+    <!-- Fonts (sama kuin index.html ja oman css:n perimä) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="css/ticket.css">
 
@@ -53,6 +58,238 @@
         body.platform-android .bottom-nav {
             padding-bottom: env(safe-area-inset-bottom, 0px);
             background: #fff;
+        }
+
+        /* ============ OSTOHISTORIA BUTTON INTERACTION ============ */
+        .ticket-history {
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .ticket-history:active {
+            opacity: 0.75;
+        }
+
+        /* ============ GOTHAM ROUNDED FONT OSTOHISTORIAAN ============ */
+        @font-face {
+            font-family: 'Gotham Rounded';
+            src: url('fonts/gothamrnd_medium.otf') format('opentype'),
+                 url('https://lippuinen2026.vercel.app/fonts/gothamrnd_medium.otf') format('opentype');
+            font-weight: 400 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* ============ OSTOHISTORIA OVERLAY (TÄSMÄLLEEN IDENTTINEN SCREENSHOTIN KANSSA) ============ */
+        #ostohistoriaOverlay, #ostohistoriaOverlay * {
+            font-family: 'Gotham Rounded', sans-serif !important;
+            box-sizing: border-box;
+        }
+
+        #ostohistoriaOverlay {
+            position: fixed;
+            inset: 0;
+            background: #ffffff;
+            z-index: 999999;
+            display: flex;
+            flex-direction: column;
+            color: #111827;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(100%);
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, visibility 0.28s;
+        }
+        #ostohistoriaOverlay.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+        }
+
+        /* Header */
+        .oh-header {
+            background: #ffffff;
+            border-bottom: 1px solid #f0f0f2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 16px 8px 10px;
+            padding-top: max(10px, env(safe-area-inset-top, 10px));
+            height: calc(56px + env(safe-area-inset-top, 0px));
+            flex-shrink: 0;
+        }
+        .oh-back-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #007ac9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .oh-back-btn:active {
+            opacity: 0.6;
+        }
+        .caret-back {
+            width: 22px;
+            height: 22px;
+            display: block;
+        }
+        .caret-right {
+            width: 18px;
+            height: 18px;
+            display: block;
+        }
+        .oh-header-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: #1f2937;
+            letter-spacing: -0.01em;
+            margin: 0;
+            text-align: center;
+            flex: 1;
+            line-height: 1.2;
+        }
+        .oh-header-spacer {
+            width: 44px;
+            flex-shrink: 0;
+        }
+
+        /* Scroll Area */
+        .oh-scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: calc(75px + env(safe-area-inset-bottom, 0px));
+            background: #ffffff;
+        }
+
+        /* Month Group Header (Harmahtava palkki) */
+        .oh-month-header {
+            background: #f7f7f9;
+            border-bottom: 1px solid #e5e7eb;
+            border-top: 1px solid #e5e7eb;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .oh-month-header:first-child {
+            border-top: none;
+        }
+        .oh-month-title {
+            font-size: 15px;
+            font-weight: 500;
+            color: #374151;
+            margin: 0;
+            letter-spacing: -0.01em;
+        }
+
+        /* Checkbox (Neliö pyöristetyillä kulmilla) */
+        .oh-checkbox {
+            width: 22px;
+            height: 22px;
+            border-radius: 4px;
+            border: 1.5px solid #9ca3af;
+            background: #ffffff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .oh-checkbox:hover {
+            border-color: #6b7280;
+        }
+        .oh-checkbox.checked {
+            background: #007ac9;
+            border-color: #007ac9;
+        }
+        .oh-checkbox.checked::after {
+            content: '';
+            width: 5px;
+            height: 10px;
+            border: solid #ffffff;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg) translate(-1px, -1px);
+        }
+
+        /* Ticket Row */
+        .oh-ticket-row {
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .oh-ticket-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .oh-ticket-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #111827;
+            letter-spacing: -0.01em;
+            line-height: 1.25;
+        }
+        .oh-ticket-date {
+            font-size: 13.5px;
+            color: #6b7280;
+            line-height: 1.35;
+        }
+        .oh-ticket-price-line {
+            font-size: 14px;
+            line-height: 1.35;
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+        }
+        .oh-ticket-price {
+            font-weight: 700;
+            color: #111827;
+        }
+        .oh-ticket-vat {
+            font-size: 13px;
+            color: #6b7280;
+            font-weight: 400;
+        }
+
+        /* Row Right Controls: Chevron + Divider + Checkbox */
+        .oh-row-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        .oh-chevron-btn {
+            background: transparent;
+            border: none;
+            padding: 2px;
+            color: #007ac9;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .oh-chevron-btn:active {
+            opacity: 0.6;
+        }
+        .oh-divider {
+            width: 1px;
+            height: 34px;
+            background: #e5e7eb;
+            flex-shrink: 0;
+            margin: 0 1px;
         }
     </style>
 </head>
@@ -88,7 +325,7 @@
         <hr>
       </div>
 
-      <div class="ticket-history">
+      <div class="ticket-history" id="ticketHistoryBtn">
         <p>Aiemmat lippuostosi</p>
         <h1>
           Ostohistoria
@@ -114,6 +351,43 @@
       <div class="nav-item">
         <span class="nav-icon lisaa"></span>
         <p>LISÄÄ</p>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         OSTOHISTORIA OVERLAY (TÄSMÄLLEEN IDENTTINEN SCREENSHOTIN KANSSA)
+         ======================================================== -->
+    <div id="ostohistoriaOverlay" aria-modal="true" role="dialog">
+      <!-- Header -->
+      <div class="oh-header">
+        <button type="button" class="oh-back-btn" id="closeHistoryBtn" aria-label="Takaisin">
+          <img src="images/caret.svg" class="caret-back" alt="Takaisin">
+        </button>
+        <h1 class="oh-header-title">Ostohistoria</h1>
+        <div class="oh-header-spacer"></div>
+      </div>
+
+      <!-- Scrollable Ticket Purchases List (Dynaamisesti täytettävä) -->
+      <div class="oh-scroll-area" id="ostohistoriaScrollArea"></div>
+
+      <!-- Bottom Navigation Bar (Käyttää täsmälleen samoja luokkia ja images-kuvia kuin ticket.html) -->
+      <div class="bottom-nav">
+        <div class="nav-item" onclick="window.location.href='index.html'">
+          <span class="nav-icon koti"></span>
+          <p>KOTI</p>
+        </div>
+        <div class="nav-item" id="ohNavTickets">
+          <span class="nav-icon liput"></span>
+          <p class="liput-nav">LIPUT</p>
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon reittiopas"></span>
+          <p>REITTIOPAS</p>
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon lisaa"></span>
+          <p>LISÄÄ</p>
+        </div>
       </div>
     </div>
 
@@ -336,6 +610,206 @@
 
       updateValidity();
       setInterval(updateValidity, 1000);
+
+      // ==========================================
+      //  OSTOHISTORIA: DYNAAMISET OSTETUT LIPUT
+      // ==========================================
+      const MONTH_NAMES = [
+        "Tammikuu", "Helmikuu", "Maaliskuu", "Huhtikuu",
+        "Toukokuu", "Kesäkuu", "Heinäkuu", "Elokuu",
+        "Syyskuu", "Lokakuu", "Marraskuu", "Joulukuu"
+      ];
+
+      const ZONE_PRICES = {
+        "AB": "3.10",
+        "BC": "3.10",
+        "CD": "3.10",
+        "D": "3.10",
+        "ABC": "4.10",
+        "BCD": "4.10",
+        "ABCD": "4.50",
+        "ABCDE": "5.50",
+        "BCDE": "5.00",
+        "CDE": "4.50",
+        "DE": "3.50"
+      };
+
+      const SEED_HISTORY = [
+        {
+          id: "seed-1",
+          name: "Vuorokausilippu – ABCD",
+          dateStr: "24.07.2026 klo 11:03",
+          month: "Heinäkuu",
+          year: 2026,
+          price: "6.90 €",
+          vat: "Sis. alv. 13.5 %"
+        },
+        {
+          id: "seed-2",
+          name: "Vuorokausilippu – BCD",
+          dateStr: "11.04.2026 klo 11:19",
+          month: "Huhtikuu",
+          year: 2026,
+          price: "6.40 €",
+          vat: "Sis. alv. 13.5 %"
+        },
+        {
+          id: "seed-3",
+          name: "Vuorokausilippu – D",
+          dateStr: "08.02.2026 klo 21:19",
+          month: "Helmikuu",
+          year: 2026,
+          price: "15.90 €",
+          vat: "Sis. alv. 13.5 %"
+        }
+      ];
+
+      function loadPurchaseHistory() {
+        let history;
+        try {
+          history = JSON.parse(localStorage.getItem("hsl_purchase_history"));
+          if (!Array.isArray(history)) history = [];
+        } catch {
+          history = [];
+        }
+
+        const now = new Date();
+        const d = String(now.getDate()).padStart(2, "0");
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const y = now.getFullYear();
+        const currentMonthName = MONTH_NAMES[now.getMonth()];
+        const timeStr = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+
+        let updated = false;
+        tickets.forEach((t) => {
+          const uniqueId = `ticket-${t.qrRandom1 || ""}-${t.qrRandom2 || ""}-${t.zone}`;
+          const exists = history.some(item => item.id === uniqueId);
+          if (!exists) {
+            const isSeason = t.type === "season";
+            const typeText = isSeason ? "Kausilippu 30 vrk" : "Kertalippu";
+            const price = isSeason ? "70.60 €" : (ZONE_PRICES[t.zone] ? ZONE_PRICES[t.zone] + " €" : "3.10 €");
+
+            history.unshift({
+              id: uniqueId,
+              name: `${typeText} – ${t.zone}`,
+              dateStr: `${d}.${m}.${y} klo ${timeStr}`,
+              month: currentMonthName,
+              year: y,
+              price: price,
+              vat: "Sis. alv. 13.5 %"
+            });
+            updated = true;
+          }
+        });
+
+        if (updated) {
+          localStorage.setItem("hsl_purchase_history", JSON.stringify(history));
+        }
+
+        const combined = [...history];
+        SEED_HISTORY.forEach(s => {
+          if (!combined.some(item => item.id === s.id)) {
+            combined.push(s);
+          }
+        });
+
+        return combined;
+      }
+
+      function renderOstohistoria() {
+        const historyList = loadPurchaseHistory();
+        const scrollArea = document.getElementById("ostohistoriaScrollArea");
+        if (!scrollArea) return;
+
+        const groups = {};
+        historyList.forEach(item => {
+          const key = `${item.month} ${item.year}`;
+          if (!groups[key]) groups[key] = { month: item.month, items: [] };
+          groups[key].items.push(item);
+        });
+
+        let html = "";
+        for (const [key, group] of Object.entries(groups)) {
+          const groupId = group.month.toLowerCase().replace(/[^a-z0-9]/g, "");
+          html += `
+            <div class="oh-month-header">
+              <span class="oh-month-title">${group.month}</span>
+              <div class="oh-checkbox" data-group="${groupId}" role="checkbox" aria-checked="false" tabindex="0"></div>
+            </div>
+          `;
+
+          group.items.forEach(t => {
+            html += `
+              <div class="oh-ticket-row" data-group="${groupId}">
+                <div class="oh-ticket-info">
+                  <span class="oh-ticket-name">${t.name}</span>
+                  <span class="oh-ticket-date">${t.dateStr}</span>
+                  <div class="oh-ticket-price-line">
+                    <span class="oh-ticket-price">${t.price}</span>
+                    <span class="oh-ticket-vat">${t.vat}</span>
+                  </div>
+                </div>
+                <div class="oh-row-actions">
+                  <button type="button" class="oh-chevron-btn" aria-label="Näytä tiedot">
+                    <img src="images/caret.svg" class="caret-right" alt="Näytä">
+                  </button>
+                  <div class="oh-divider"></div>
+                  <div class="oh-checkbox" role="checkbox" aria-checked="false" tabindex="0"></div>
+                </div>
+              </div>
+            `;
+          });
+        }
+
+        scrollArea.innerHTML = html;
+
+        scrollArea.querySelectorAll(".oh-checkbox").forEach(box => {
+          box.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const isChecked = box.classList.toggle("checked");
+            box.setAttribute("aria-checked", String(isChecked));
+
+            const group = box.dataset.group;
+            if (group) {
+              scrollArea.querySelectorAll(`.oh-ticket-row[data-group="${group}"] .oh-checkbox`).forEach(rowBox => {
+                rowBox.classList.toggle("checked", isChecked);
+                rowBox.setAttribute("aria-checked", String(isChecked));
+              });
+            }
+          });
+        });
+      }
+
+      // ==========================================
+      //  OSTOHISTORIA VALIKON AVAUS & SULKEMINEN
+      // ==========================================
+      const ticketHistoryBtn = document.querySelector(".ticket-history");
+      const ostohistoriaOverlay = document.getElementById("ostohistoriaOverlay");
+      const closeHistoryBtn = document.getElementById("closeHistoryBtn");
+      const ohNavTickets = document.getElementById("ohNavTickets");
+
+      function openHistory() {
+        renderOstohistoria();
+        ostohistoriaOverlay.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeHistory() {
+        ostohistoriaOverlay.classList.remove("open");
+        document.body.style.overflow = "";
+      }
+
+      if (ticketHistoryBtn) {
+        ticketHistoryBtn.addEventListener("click", openHistory);
+      }
+
+      if (closeHistoryBtn) {
+        closeHistoryBtn.addEventListener("click", closeHistory);
+      }
+
+      if (ohNavTickets) {
+        ohNavTickets.addEventListener("click", closeHistory);
+      }
     </script>
 
     <!-- SERVICE WORKER + PWA -->
