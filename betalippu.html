@@ -25,7 +25,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
     <link rel="icon" type="image/png" sizes="512x512" href="images/icon-512.png">
 
-    <!-- Fonts (sama kuin index.html ja oman css:n perimä) -->
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -33,7 +33,28 @@
     <link rel="stylesheet" href="css/ticket.css">
 
     <style>
-        /* ============ ANDROID: header nousee, myös harmaa palkki ============ */
+        /* ============ GOTHAM ROUNDED FONT ============ */
+        @font-face {
+            font-family: 'Gotham Rounded';
+            src: url('fonts/gothamrnd_medium.otf') format('opentype'),
+                 url('https://lippuinen2026.vercel.app/fonts/gothamrnd_medium.otf') format('opentype');
+            font-weight: 400 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* Scoped Font for Koti view and Ostohistoria */
+        #kotiView, #kotiView * {
+            font-family: 'Gotham Rounded', 'Plus Jakarta Sans', sans-serif !important;
+            box-sizing: border-box;
+        }
+
+        #ostohistoriaOverlay, #ostohistoriaOverlay * {
+            font-family: 'Gotham Rounded', sans-serif !important;
+            box-sizing: border-box;
+        }
+
+        /* ============ ANDROID SPECIFIC ============ */
         body.platform-android header {
             padding-top: env(safe-area-inset-top, 0px);
             background: #fff;
@@ -59,6 +80,236 @@
             padding-bottom: env(safe-area-inset-bottom, 0px);
             background: #fff;
         }
+        body.platform-android .koti-page-header {
+            padding-top: max(16px, env(safe-area-inset-top, 16px));
+        }
+
+        /* ============ KOTI VIEW STYLES ============ */
+        .koti-scroll-area {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 16px 20px 40px 20px;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .koti-page-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            padding-top: max(14px, env(safe-area-inset-top, 14px));
+            margin-bottom: 18px;
+        }
+
+        .koti-greeting-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .koti-greeting {
+            font-size: 27px;
+            font-weight: 700;
+            color: #111827;
+            margin: 0;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+        }
+
+        .koti-username {
+            font-size: 19px;
+            font-weight: 400;
+            color: #4b5563;
+            margin: 0;
+            letter-spacing: -0.01em;
+        }
+
+        .koti-pfp-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+        }
+
+        .koti-pfp-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .koti-divider {
+            border: 0;
+            border-top: 1px solid #f0f0f2;
+            margin: 0 0 16px 0;
+        }
+
+        .koti-disruptions-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .koti-disruptions-row:active {
+            opacity: 0.7;
+        }
+
+        .koti-disruptions-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .koti-warning-icon {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .koti-disruptions-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: #111827;
+            margin: 0;
+            letter-spacing: -0.01em;
+        }
+
+        .koti-chevron-icon {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+            display: block;
+            color: #007ac9;
+        }
+
+        .koti-news-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin-top: 8px;
+        }
+
+        .koti-news-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            transition: transform 0.15s ease;
+        }
+
+        .koti-news-card:active {
+            transform: scale(0.99);
+        }
+
+        .koti-news-img-wrap {
+            width: 100%;
+            height: 195px;
+            background: #e5e7eb;
+            overflow: hidden;
+        }
+
+        .koti-news-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .koti-news-body {
+            padding: 16px 18px 18px 18px;
+        }
+
+        .koti-news-title-line {
+            font-size: 17.5px;
+            line-height: 1.35;
+            color: #111827;
+            margin: 0 0 12px 0;
+            letter-spacing: -0.01em;
+        }
+
+        .koti-news-category {
+            color: #6b7280;
+            font-weight: 400;
+        }
+
+        .koti-news-separator {
+            color: #9ca3af;
+            font-weight: 300;
+            margin: 0 4px;
+        }
+
+        .koti-news-headline {
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .koti-news-date {
+            font-size: 13.5px;
+            color: #6b7280;
+            margin: 0;
+            font-weight: 400;
+        }
+
+        /* ============ BOTTOM NAVIGATION ACTIVE STATES ============ */
+        .bottom-nav .nav-item {
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* Active: KOTI */
+        body[data-active-tab="koti"] .bottom-nav .nav-icon.koti {
+            background-color: #007ac9 !important;
+        }
+        body[data-active-tab="koti"] .bottom-nav .nav-icon.liput {
+            background-color: #666666 !important;
+        }
+        body[data-active-tab="koti"] .bottom-nav .koti-label {
+            color: #007ac9 !important;
+            font-weight: 700 !important;
+        }
+        body[data-active-tab="koti"] .bottom-nav .liput-label {
+            color: #666666 !important;
+            font-weight: normal !important;
+        }
+
+        /* Active: LIPUT */
+        body[data-active-tab="liput"] .bottom-nav .nav-icon.koti {
+            background-color: #666666 !important;
+        }
+        body[data-active-tab="liput"] .bottom-nav .nav-icon.liput {
+            background-color: #007ac9 !important;
+        }
+        body[data-active-tab="liput"] .bottom-nav .koti-label {
+            color: #666666 !important;
+            font-weight: normal !important;
+        }
+        body[data-active-tab="liput"] .bottom-nav .liput-label {
+            color: #007ac9 !important;
+            font-weight: 700 !important;
+        }
 
         /* ============ OSTOHISTORIA BUTTON INTERACTION ============ */
         .ticket-history {
@@ -70,22 +321,7 @@
             opacity: 0.75;
         }
 
-        /* ============ GOTHAM ROUNDED FONT OSTOHISTORIAAN ============ */
-        @font-face {
-            font-family: 'Gotham Rounded';
-            src: url('fonts/gothamrnd_medium.otf') format('opentype'),
-                 url('https://lippuinen2026.vercel.app/fonts/gothamrnd_medium.otf') format('opentype');
-            font-weight: 400 700;
-            font-style: normal;
-            font-display: swap;
-        }
-
-        /* ============ OSTOHISTORIA OVERLAY (TÄSMÄLLEEN IDENTTINEN SCREENSHOTIN KANSSA) ============ */
-        #ostohistoriaOverlay, #ostohistoriaOverlay * {
-            font-family: 'Gotham Rounded', sans-serif !important;
-            box-sizing: border-box;
-        }
-
+        /* ============ OSTOHISTORIA OVERLAY ============ */
         #ostohistoriaOverlay {
             position: fixed;
             inset: 0;
@@ -105,7 +341,6 @@
             transform: translateX(0);
         }
 
-        /* Header */
         .oh-header {
             background: #ffffff;
             border-bottom: 1px solid #f0f0f2;
@@ -157,7 +392,6 @@
             flex-shrink: 0;
         }
 
-        /* Scroll Area */
         .oh-scroll-area {
             flex: 1;
             overflow-y: auto;
@@ -166,7 +400,6 @@
             background: #ffffff;
         }
 
-        /* Month Group Header (Harmahtava palkki) */
         .oh-month-header {
             background: #f7f7f9;
             border-bottom: 1px solid #e5e7eb;
@@ -187,7 +420,6 @@
             letter-spacing: -0.01em;
         }
 
-        /* Checkbox (Neliö pyöristetyillä kulmilla) */
         .oh-checkbox {
             width: 22px;
             height: 22px;
@@ -218,7 +450,6 @@
             transform: rotate(45deg) translate(-1px, -1px);
         }
 
-        /* Ticket Row */
         .oh-ticket-row {
             background: #ffffff;
             border-bottom: 1px solid #e5e7eb;
@@ -264,7 +495,6 @@
             font-weight: 400;
         }
 
-        /* Row Right Controls: Chevron + Divider + Checkbox */
         .oh-row-actions {
             display: flex;
             align-items: center;
@@ -295,7 +525,7 @@
     </style>
 </head>
 
-<body>
+<body data-active-tab="liput">
     <script>
       (function() {
         const platform = localStorage.getItem("platform");
@@ -307,7 +537,72 @@
       })();
     </script>
 
-    <header>
+    <!-- ========================================================
+         KOTI VIEW (TÄSMÄLLEEN IDENTTINEN KOTI.HTML:N KANSSA)
+         ======================================================== -->
+    <main class="koti-scroll-area" id="kotiView" style="display: none;">
+      <!-- Greeting and Profile Header -->
+      <header class="koti-page-header">
+        <div class="koti-greeting-wrap">
+          <h1 class="koti-greeting" id="greetingText">Hyvää päivää!</h1>
+          <p class="koti-username">Onni</p>
+        </div>
+        <button type="button" class="koti-pfp-btn" aria-label="Profiili">
+          <img src="images/pfp.png" class="koti-pfp-img" alt="Profiili" onerror="this.onerror=null; this.src='images/child.svg';">
+        </button>
+      </header>
+
+      <hr class="koti-divider">
+
+      <!-- Disruptions Row -->
+      <div class="koti-disruptions-row" role="button" tabindex="0">
+        <div class="koti-disruptions-left">
+          <img src="images/warning.png" class="koti-warning-icon" alt="Häiriöt ja muutokset" onerror="this.onerror=null; this.src='images/info.svg';">
+          <h2 class="koti-disruptions-title">Häiriöt ja muutokset</h2>
+        </div>
+        <img src="images/caret.svg" class="koti-chevron-icon" alt="">
+      </div>
+
+      <hr class="koti-divider" style="margin-top: 14px; margin-bottom: 20px;">
+
+      <!-- News Cards -->
+      <section class="koti-news-list">
+        <!-- News Card 1: Metro -->
+        <article class="koti-news-card">
+          <div class="koti-news-img-wrap">
+            <img src="images/metrouutinen.png" class="koti-news-img" alt="Kampin uusi metroaseman sisäänkäynti" onerror="this.onerror=null; this.src='images/single.svg';">
+          </div>
+          <div class="koti-news-body">
+            <p class="koti-news-title-line">
+              <span class="koti-news-category">Liikenne</span>
+              <span class="koti-news-separator">|</span>
+              <span class="koti-news-headline">Kampin uusi metroaseman sisäänkäynti avautuu 12.10. - vaihtaminen help...</span>
+            </p>
+            <p class="koti-news-date">16.9.2026</p>
+          </div>
+        </article>
+
+        <!-- News Card 2: Bussi -->
+        <article class="koti-news-card">
+          <div class="koti-news-img-wrap">
+            <img src="images/bussihaikka.png" class="koti-news-img" alt="Bussiliikenteen muutokset" onerror="this.onerror=null; this.src='images/single.svg';">
+          </div>
+          <div class="koti-news-body">
+            <p class="koti-news-title-line">
+              <span class="koti-news-category">Liikenne</span>
+              <span class="koti-news-separator">|</span>
+              <span class="koti-news-headline">Bussiliikenteessä poikkeusreittejä ja muutoksia syysliikenteessä</span>
+            </p>
+            <p class="koti-news-date">14.9.2026</p>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- ========================================================
+         LIPUT VIEW (TÄSMÄLLEEN IDENTTINEN TICKET.HTML:N KANSSA)
+         ======================================================== -->
+    <header id="liputHeader">
       <nav>
         <a href="/" style="display: contents; text-decoration: none; color: inherit">
           <h1 class="ostalippu">Osta lippu</h1>
@@ -317,7 +612,7 @@
       </nav>
     </header>
 
-    <main class="scroll-area">
+    <main class="scroll-area" id="liputMain">
       <div id="ticketsContainer"></div>
 
       <div class="new-ticket">
@@ -336,14 +631,17 @@
       <div class="empty"></div>
     </main>
 
+    <!-- ========================================================
+         BOTTOM NAVIGATION BAR (YHDISTETTY VÄLITÖN SIIRTYMÄ ILMAN LAGIA)
+         ======================================================== -->
     <div class="bottom-nav">
-      <div class="nav-item" onclick="window.location.href='koti.html'" style="cursor: pointer;">
+      <div class="nav-item" id="navItemKoti" onclick="switchTab('koti')">
         <span class="nav-icon koti"></span>
-        <p>KOTI</p>
+        <p class="nav-label koti-label">KOTI</p>
       </div>
-      <div class="nav-item">
+      <div class="nav-item" id="navItemLiput" onclick="switchTab('liput')">
         <span class="nav-icon liput"></span>
-        <p class="liput-nav">LIPUT</p>
+        <p class="nav-label liput-label liput-nav">LIPUT</p>
       </div>
       <div class="nav-item">
         <span class="nav-icon reittiopas"></span>
@@ -371,15 +669,15 @@
       <!-- Scrollable Ticket Purchases List (Dynaamisesti täytettävä) -->
       <div class="oh-scroll-area" id="ostohistoriaScrollArea"></div>
 
-      <!-- Bottom Navigation Bar (Käyttää täsmälleen samoja luokkia ja images-kuvia kuin ticket.html) -->
+      <!-- Bottom Navigation Bar in Ostohistoria -->
       <div class="bottom-nav">
-        <div class="nav-item" onclick="window.location.href='koti.html'" style="cursor: pointer;">
+        <div class="nav-item" id="ohNavKoti" onclick="closeHistory(); switchTab('koti');">
           <span class="nav-icon koti"></span>
-          <p>KOTI</p>
+          <p class="nav-label koti-label">KOTI</p>
         </div>
-        <div class="nav-item" id="ohNavTickets">
+        <div class="nav-item" id="ohNavTickets" onclick="closeHistory(); switchTab('liput');">
           <span class="nav-icon liput"></span>
-          <p class="liput-nav">LIPUT</p>
+          <p class="nav-label liput-label liput-nav">LIPUT</p>
         </div>
         <div class="nav-item">
           <span class="nav-icon reittiopas"></span>
@@ -392,6 +690,78 @@
       </div>
     </div>
 
+    <!-- ========================================================
+         TAB SWITCH LOGIC (0ms MICROLAG-FREE INSTANT SWAP)
+         ======================================================== -->
+    <script>
+      function switchTab(tab, updateHash = true) {
+        const kotiView = document.getElementById("kotiView");
+        const liputHeader = document.getElementById("liputHeader");
+        const liputMain = document.getElementById("liputMain");
+
+        if (tab === "koti") {
+          document.body.setAttribute("data-active-tab", "koti");
+          document.body.style.backgroundColor = "#ffffff";
+          if (kotiView) kotiView.style.display = "block";
+          if (liputHeader) liputHeader.style.display = "none";
+          if (liputMain) liputMain.style.display = "none";
+          document.title = "HSL - Koti";
+          updateGreeting();
+        } else {
+          document.body.setAttribute("data-active-tab", "liput");
+          document.body.style.backgroundColor = "#f4f4f5";
+          if (kotiView) kotiView.style.display = "none";
+          if (liputHeader) liputHeader.style.display = "block";
+          if (liputMain) liputMain.style.display = "block";
+          document.title = "HSL Lippu";
+        }
+
+        if (updateHash) {
+          try {
+            history.replaceState(null, "", "#" + tab);
+          } catch (e) {}
+        }
+      }
+
+      // Initial tab detection based on hash, defaulting to liput
+      const initialTab = window.location.hash === "#koti" ? "koti" : "liput";
+      switchTab(initialTab, false);
+
+      window.addEventListener("hashchange", () => {
+        const targetTab = window.location.hash === "#koti" ? "koti" : "liput";
+        switchTab(targetTab, false);
+      });
+    </script>
+
+    <!-- ========================================================
+         KOTI LOGIC: KELLONAJAN MUKAINEN TERVEHDYS
+         ======================================================== -->
+    <script>
+      function updateGreeting() {
+        const hour = new Date().getHours();
+        let greeting = "Hyvää päivää!";
+        if (hour >= 5 && hour < 10) {
+          greeting = "Hyvää huomenta!";
+        } else if (hour >= 10 && hour < 14) {
+          greeting = "Hyvää päivää!";
+        } else if (hour >= 14 && hour < 18) {
+          greeting = "Hyvää iltapäivää!";
+        } else {
+          greeting = "Hyvää iltaa!";
+        }
+
+        const greetingEl = document.getElementById("greetingText");
+        if (greetingEl) {
+          greetingEl.textContent = greeting;
+        }
+      }
+
+      updateGreeting();
+    </script>
+
+    <!-- ========================================================
+         LIPPU & OSTOHISTORIA LOGIC (TÄYDELLINEN & MUUTTAMATON)
+         ======================================================== -->
     <script>
       // ---------- shared + per-ticket settings ----------
       const ticketColor = localStorage.getItem("ticketColor") || "Blue";
@@ -678,7 +1048,6 @@
           history = [];
         }
 
-        // Deduplikoidaan mahdolliset aiemmat duplikaatit
         const seen = new Set();
         history = history.filter(item => {
           const key = item.id || item.name;
@@ -696,9 +1065,6 @@
           const uniqueId = `ticket-${t.type}-${t.zone}`;
           const ticketName = `${typeText} – ${t.zone}`;
 
-          // Ostoaika nykyhetkestä taaksepäin:
-          // Kausilippu: 15 päivää ja 3 tuntia
-          // Kertalippu: 10 minuuttia
           const purchaseDate = isSeason
             ? new Date(now.getTime() - (15 * 24 * 60 * 60 * 1000 + 3 * 60 * 60 * 1000))
             : new Date(now.getTime() - (10 * 60 * 1000));
@@ -719,7 +1085,6 @@
           );
 
           if (existingIdx !== -1) {
-            // Päivitetään olemassa oleva, ÄLÄ DUPLIKOI!
             history[existingIdx].id = uniqueId;
             history[existingIdx].name = ticketName;
             history[existingIdx].dateStr = dateStr;
@@ -728,7 +1093,6 @@
             history[existingIdx].price = price;
             updated = true;
           } else {
-            // Lisätään vain kerran
             history.unshift({
               id: uniqueId,
               name: ticketName,
