@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0">
+    <title>HSL Lippu</title>
+
+    <link rel="manifest" href="js/manifest.json">
+    <meta name="theme-color" content="#ffffff">
+
+    <!-- PWA Android -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="HSL Lippu">
+
+    <!-- PWA iOS -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="HSL Lippu">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/icon-180.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="images/icon-180.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="images/icon-120.png">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="64x64" href="images/favicon-64.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="images/icon-512.png">
+
+    <!-- Fonts (sama kuin index.html ja oman css:n perimä) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/ticket.css">
+
+    <style>
+        /* ============ ANDROID: header nousee, myös harmaa palkki ============ */
+        body.platform-android header {
+            padding-top: env(safe-area-inset-top, 0px);
+            background: #fff;
+            margin-top: -8px;
+        }
+        body.platform-android header nav {
+            background: #fff;
+            padding-bottom: 0;
+            margin-bottom: -4px;
+        }
+        body.platform-android header nav hr {
+            margin-top: -2px;
+            margin-bottom: 0;
+        }
+        body.platform-android .scroll-area {
+            margin-top: 0;
+            padding-top: 4px;
+        }
+        body.platform-android .ticket:first-child {
+            margin-top: 4px;
+        }
+        body.platform-android .bottom-nav {
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            background: #fff;
+        }
+
+        /* ============ OSTOHISTORIA BUTTON INTERACTION ============ */
+        .ticket-history {
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .ticket-history:active {
+            opacity: 0.75;
+        }
+
+        /* ============ GOTHAM ROUNDED FONT OSTOHISTORIAAN ============ */
+        @font-face {
+            font-family: 'Gotham Rounded';
+            src: url('fonts/gothamrnd_medium.otf') format('opentype'),
+                 url('https://lippuinen2026.vercel.app/fonts/gothamrnd_medium.otf') format('opentype');
+            font-weight: 400 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* ============ OSTOHISTORIA OVERLAY (TÄSMÄLLEEN IDENTTINEN SCREENSHOTIN KANSSA) ============ */
+        #ostohistoriaOverlay, #ostohistoriaOverlay * {
+            font-family: 'Gotham Rounded', sans-serif !important;
+            box-sizing: border-box;
+        }
+
+        #ostohistoriaOverlay {
+            position: fixed;
+            inset: 0;
+            background: #ffffff;
+            z-index: 999999;
+            display: flex;
+            flex-direction: column;
+            color: #111827;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(100%);
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, visibility 0.28s;
+        }
+        #ostohistoriaOverlay.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+        }
+
+        /* Header */
+        .oh-header {
+            background: #ffffff;
+            border-bottom: 1px solid #f0f0f2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 16px 8px 10px;
+            padding-top: max(10px, env(safe-area-inset-top, 10px));
+            height: calc(56px + env(safe-area-inset-top, 0px));
+            flex-shrink: 0;
+        }
+        .oh-back-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #007ac9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .oh-back-btn:active {
+            opacity: 0.6;
+        }
+        .caret-back {
+            width: 22px;
+            height: 22px;
+            display: block;
+            transform: scaleX(-1);
+        }
+        .caret-right {
+            width: 18px;
+            height: 18px;
+            display: block;
+        }
+        .oh-header-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: #1f2937;
+            letter-spacing: -0.01em;
+            margin: 0;
+            text-align: center;
+            flex: 1;
+            line-height: 1.2;
+        }
+        .oh-header-spacer {
+            width: 44px;
+            flex-shrink: 0;
+        }
+
+        /* Scroll Area */
+        .oh-scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: calc(75px + env(safe-area-inset-bottom, 0px));
+            background: #ffffff;
+        }
+
+        /* Month Group Header (Harmahtava palkki) */
+        .oh-month-header {
+            background: #f7f7f9;
+            border-bottom: 1px solid #e5e7eb;
+            border-top: 1px solid #e5e7eb;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .oh-month-header:first-child {
+            border-top: none;
+        }
+        .oh-month-title {
+            font-size: 15px;
+            font-weight: 500;
+            color: #374151;
+            margin: 0;
+            letter-spacing: -0.01em;
+        }
+
+        /* Checkbox (Neliö pyöristetyillä kulmilla) */
+        .oh-checkbox {
+            width: 22px;
+            height: 22px;
+            border-radius: 4px;
+            border: 1.5px solid #9ca3af;
+            background: #ffffff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .oh-checkbox:hover {
+            border-color: #6b7280;
+        }
+        .oh-checkbox.checked {
+            background: #007ac9;
+            border-color: #007ac9;
+        }
+        .oh-checkbox.checked::after {
+            content: '';
+            width: 5px;
+            height: 10px;
+            border: solid #ffffff;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg) translate(-1px, -1px);
+        }
+
+        /* Ticket Row */
+        .oh-ticket-row {
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .oh-ticket-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .oh-ticket-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #111827;
+            letter-spacing: -0.01em;
+            line-height: 1.25;
+        }
+        .oh-ticket-date {
+            font-size: 13.5px;
+            color: #6b7280;
+            line-height: 1.35;
+        }
+        .oh-ticket-price-line {
+            font-size: 14px;
+            line-height: 1.35;
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+        }
+        .oh-ticket-price {
+            font-weight: 700;
+            color: #111827;
+        }
+        .oh-ticket-vat {
+            font-size: 13px;
+            color: #6b7280;
+            font-weight: 400;
+        }
+
+        /* Row Right Controls: Chevron + Divider + Checkbox */
+        .oh-row-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        .oh-chevron-btn {
+            background: transparent;
+            border: none;
+            padding: 2px;
+            color: #007ac9;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .oh-chevron-btn:active {
+            opacity: 0.6;
+        }
+        .oh-divider {
+            width: 1px;
+            height: 34px;
+            background: #e5e7eb;
+            flex-shrink: 0;
+            margin: 0 1px;
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+      (function() {
+        const platform = localStorage.getItem("platform");
+        if (platform === "android") {
+          document.body.classList.add("platform-android");
+        } else if (platform === "ios") {
+          document.body.classList.add("platform-ios");
+        }
+      })();
+    </script>
+
+    <header>
+      <nav>
+        <a href="/" style="display: contents; text-decoration: none; color: inherit">
+          <h1 class="ostalippu">Osta lippu</h1>
+        </a>
+        <h1 class="lippusi">Lippusi</h1>
+        <hr>
+      </nav>
+    </header>
+
+    <main class="scroll-area">
+      <div id="ticketsContainer"></div>
+
+      <div class="new-ticket">
+        <p>Tarvitsetko lipun myös kaverille?</p>
+        <button type="button" onclick="window.location.href='index.html'">Osta uusi lippu</button>
+        <hr>
+      </div>
+
+      <div class="ticket-history" id="ticketHistoryBtn">
+        <p>Aiemmat lippuostosi</p>
+        <h1>
+          Ostohistoria
+          <img src="images/caret.svg" alt="">
+        </h1>
+      </div>
+      <div class="empty"></div>
+    </main>
+
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="window.location.href='koti.html'" style="cursor: pointer;">
+        <span class="nav-icon koti"></span>
+        <p>KOTI</p>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon liput"></span>
+        <p class="liput-nav">LIPUT</p>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon reittiopas"></span>
+        <p>REITTIOPAS</p>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon lisaa"></span>
+        <p>LISÄÄ</p>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         OSTOHISTORIA OVERLAY (TÄSMÄLLEEN IDENTTINEN SCREENSHOTIN KANSSA)
+         ======================================================== -->
+    <div id="ostohistoriaOverlay" aria-modal="true" role="dialog">
+      <!-- Header -->
+      <div class="oh-header">
+        <button type="button" class="oh-back-btn" id="closeHistoryBtn" aria-label="Takaisin">
+          <img src="images/caret.svg" class="caret-back" alt="Takaisin" style="transform: scaleX(-1);">
+        </button>
+        <h1 class="oh-header-title">Ostohistoria</h1>
+        <div class="oh-header-spacer"></div>
+      </div>
+
+      <!-- Scrollable Ticket Purchases List (Dynaamisesti täytettävä) -->
+      <div class="oh-scroll-area" id="ostohistoriaScrollArea"></div>
+
+      <!-- Bottom Navigation Bar (Käyttää täsmälleen samoja luokkia ja images-kuvia kuin ticket.html) -->
+      <div class="bottom-nav">
+        <div class="nav-item" onclick="window.location.href='koti.html'" style="cursor: pointer;">
+          <span class="nav-icon koti"></span>
+          <p>KOTI</p>
+        </div>
+        <div class="nav-item" id="ohNavTickets">
+          <span class="nav-icon liput"></span>
+          <p class="liput-nav">LIPUT</p>
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon reittiopas"></span>
+          <p>REITTIOPAS</p>
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon lisaa"></span>
+          <p>LISÄÄ</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ---------- shared + per-ticket settings ----------
+      const ticketColor = localStorage.getItem("ticketColor") || "Blue";
+      const ZONES = ["AB", "ABC", "ABCD", "ABCDE", "BC", "BCD", "BCDE", "CD", "CDE", "DE"];
+
+      // ==========================================
+      //  LUE KAIKKI LIPUT — ei poisteta mitään
+      // ==========================================
+      let tickets;
+      try {
+        tickets = JSON.parse(localStorage.getItem("tickets"));
+        if (!Array.isArray(tickets) || tickets.length === 0) throw new Error();
+        tickets = tickets.map((ticket) => ({
+          ageGroup: ticket.ageGroup === "Child" ? "Child" : "Adult",
+          zone: ZONES.includes(ticket.zone) ? ticket.zone : "AB",
+          type: ticket.type === "season" ? "season" : "single",
+          purchaseTime: ticket.purchaseTime || null,
+          qrRandom1: ticket.qrRandom1 || null,
+          qrRandom2: ticket.qrRandom2 || null
+        }));
+      } catch {
+        tickets = [{ ageGroup: localStorage.getItem("ageGroup") || "Adult", zone: "AB", type: "single", purchaseTime: null, qrRandom1: null, qrRandom2: null }];
+      }
+
+      const colors = {
+        Blue: "#007AC9",
+        LightBlue: "#01B9E3",
+        Yellow: "#FED100",
+        Orange: "#FF6319",
+        Pink: "#F89DD0",
+        Red: "#D90349",
+        Purple: "#8C4798",
+        Green: "#00985F",
+        Lime: "#64BE1E"
+      };
+
+      // ==========================================
+      //  QR-KUVA: käytä customQr jos tallennettu
+      // ==========================================
+      function getQrImageSrc() {
+        const custom = localStorage.getItem("customQr");
+        return custom ? custom : "images/qr.png";
+      }
+
+      // ---------- JOKAISELLE LIPULLE OMA PYSYVÄ AIKA ----------
+      function ensureTicketQRData(ticket) {
+        if (!ticket.purchaseTime) {
+          const now = new Date();
+          const isSeason = ticket.type === "season";
+          const pDate = isSeason
+            ? new Date(now.getTime() - (15 * 24 * 60 * 60 * 1000 + 3 * 60 * 60 * 1000))
+            : new Date(now.getTime() - (10 * 60 * 1000));
+          const hours = String(pDate.getHours()).padStart(2, "0");
+          const minutes = String(pDate.getMinutes()).padStart(2, "0");
+          ticket.purchaseTime = hours + minutes;
+        }
+        if (!ticket.qrRandom1) {
+          let r = "";
+          for (let i = 0; i < 2; i++) r += Math.floor(Math.random() * 10);
+          ticket.qrRandom1 = r;
+        }
+        if (!ticket.qrRandom2) {
+          let r = "";
+          for (let i = 0; i < 8; i++) r += Math.floor(Math.random() * 10);
+          ticket.qrRandom2 = r;
+        }
+      }
+
+      tickets.forEach(ensureTicketQRData);
+      localStorage.setItem("tickets", JSON.stringify(tickets));
+
+      function generateQR1(ticket) {
+        return ticket.purchaseTime + ticket.qrRandom1;
+      }
+
+      function generateQR2(ticket) {
+        return ticket.qrRandom2;
+      }
+
+      // ---------- KAUSILIPUN VOIMASSAOLO ----------
+      function getSeasonExpiry() {
+        let saved = localStorage.getItem("seasonExpiry");
+        if (saved && /^\d{4}-\d{2}-\d{2}$/.test(saved)) return saved;
+
+        const now = new Date();
+        now.setDate(now.getDate() + 30);
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, "0");
+        const day = String(now.getDate()).padStart(2, "0");
+        const expiry = `${year}-${month}-${day}`;
+        localStorage.setItem("seasonExpiry", expiry);
+        return expiry;
+      }
+
+      function formatSeasonDate(isoDate) {
+        const [year, month, day] = isoDate.split("-");
+        return `${day}.${month}.${year}`;
+      }
+
+      // Builds one .ticket block
+      function createTicketElement(ticket) {
+        const el = document.createElement("div");
+        el.className = "ticket";
+
+        const isSeason = ticket.type === "season";
+        const typeLabel = isSeason ? "KAUSILIPPU - 30 vrk" : "KERTALIPPU";
+        const typeImage = isSeason ? "images/calendar.svg" : "images/single.svg";
+        const qrSrc = getQrImageSrc();
+
+        el.innerHTML = `
+          <div class="qr">
+            <img class="qr-code" src="${qrSrc}" alt="QR-koodi">
+
+            <p class="qr">
+              <span class="qr1">${generateQR1(ticket)}</span>
+              <span class="qr2">${generateQR2(ticket)}</span>
+            </p>
+
+            <hr>
+          </div>
+
+          <div class="ticket-type">
+            <img src="${typeImage}" alt="">
+            <h1>${typeLabel}</h1>
+            <hr>
+          </div>
+
+          <div class="ticket-info">
+            <p class="voimassa">Voimassa</p>
+
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 100 100"
+            >
+              <circle cx="50" cy="50" r="50" fill="#64BE1E"></circle>
+            </svg>
+
+            <h1 class="voimassa js-valid-until">xx:xx asti</h1>
+
+            <p class="asiakasryhmä js-age-label">Asiakasryhmä</p>
+            <h1 class="asiakasryhmä js-age-value">Lapsi 7-17v</h1>
+
+            <img class="js-child-icon" src="images/child.svg" alt="">
+          </div>
+
+          <div class="spinner">
+            <img class="spinner js-spinner" src="images/newspinner.svg" alt="">
+
+            <h1 class="js-travel-zone-text zone-text-2">AB</h1>
+            <div class="area">
+              <img class="info" src="images/info.svg" alt="">
+              <h2>Matkustusalue</h2>
+            </div>
+          </div>
+        `;
+        return el;
+      }
+
+      const ticketsContainer = document.getElementById("ticketsContainer");
+
+      // ==========================================
+      //  NÄYTÄ KAIKKI LIPUT
+      // ==========================================
+      tickets.forEach((ticket) => {
+        const el = createTicketElement(ticket);
+        ticketsContainer.appendChild(el);
+
+        const ageValue = el.querySelector(".js-age-value");
+        const ageLabel = el.querySelector(".js-age-label");
+        const childIcon = el.querySelector(".js-child-icon");
+
+        if (ticket.ageGroup === "Adult") {
+          ageValue.textContent = "Aikuinen";
+          childIcon.style.display = "none";
+          ageLabel.style.right = "8.22cqw";
+          ageValue.style.right = "8.22cqw";
+        } else {
+          ageValue.textContent = "Lapsi 7-17v";
+          childIcon.style.display = "block";
+          ageLabel.style.right = "13.7cqw";
+          ageValue.style.right = "13.7cqw";
+        }
+
+        const zone = ZONES.includes(ticket.zone) ? ticket.zone : "AB";
+        const zoneText = el.querySelector(".js-travel-zone-text");
+        zoneText.textContent = zone;
+        zoneText.dataset.zone = zone;
+        zoneText.className = `js-travel-zone-text zone-text-${zone.length}`;
+
+        el.querySelector(".js-spinner").style.background = `linear-gradient(to right, ${colors[ticketColor]} 50%, transparent 50%)`;
+
+        if (ticket.type === "season") {
+          const expiryDate = getSeasonExpiry();
+          const formatted = formatSeasonDate(expiryDate);
+          const validEl = el.querySelector(".js-valid-until");
+          validEl.textContent = `${formatted} asti`;
+          validEl.dataset.season = "true";
+        }
+      });
+
+      // ---------- validity countdown (vain kertalipuille) ----------
+      let expiry = new Date();
+      expiry.setMinutes(expiry.getMinutes() + 79);
+
+      function updateValidity() {
+        const now = new Date();
+
+        while (now >= expiry) {
+          expiry.setMinutes(expiry.getMinutes() + 60);
+        }
+
+        const hours = String(expiry.getHours()).padStart(2, "0");
+        const minutes = String(expiry.getMinutes()).padStart(2, "0");
+        const text = `${hours}:${minutes} asti`;
+
+        document.querySelectorAll(".js-valid-until").forEach((elm) => {
+          if (elm.dataset.season === "true") return;
+          elm.textContent = text;
+        });
+      }
+
+      updateValidity();
+      setInterval(updateValidity, 1000);
+
+      // ==========================================
+      //  OSTOHISTORIA: DYNAAMISET OSTETUT LIPUT
+      // ==========================================
+      const MONTH_NAMES = [
+        "Tammikuu", "Helmikuu", "Maaliskuu", "Huhtikuu",
+        "Toukokuu", "Kesäkuu", "Heinäkuu", "Elokuu",
+        "Syyskuu", "Lokakuu", "Marraskuu", "Joulukuu"
+      ];
+
+      const ZONE_PRICES = {
+        "AB": "3.10",
+        "BC": "3.10",
+        "CD": "3.10",
+        "D": "3.10",
+        "ABC": "4.10",
+        "BCD": "4.10",
+        "ABCD": "4.50",
+        "ABCDE": "5.50",
+        "BCDE": "5.00",
+        "CDE": "4.50",
+        "DE": "3.50"
+      };
+
+      const SEED_HISTORY = [
+        {
+          id: "seed-1",
+          name: "Vuorokausilippu – ABCD",
+          dateStr: "24.07.2026 klo 11:03",
+          month: "Heinäkuu",
+          year: 2026,
+          price: "6.90 €",
+          vat: "Sis. alv. 13.5 %"
+        },
+        {
+          id: "seed-2",
+          name: "Vuorokausilippu – BCD",
+          dateStr: "11.04.2026 klo 11:19",
+          month: "Huhtikuu",
+          year: 2026,
+          price: "6.40 €",
+          vat: "Sis. alv. 13.5 %"
+        },
+        {
+          id: "seed-3",
+          name: "Vuorokausilippu – D",
+          dateStr: "08.02.2026 klo 21:19",
+          month: "Helmikuu",
+          year: 2026,
+          price: "15.90 €",
+          vat: "Sis. alv. 13.5 %"
+        }
+      ];
+
+      function loadPurchaseHistory() {
+        let history;
+        try {
+          history = JSON.parse(localStorage.getItem("hsl_purchase_history"));
+          if (!Array.isArray(history)) history = [];
+        } catch {
+          history = [];
+        }
+
+        // Deduplikoidaan mahdolliset aiemmat duplikaatit
+        const seen = new Set();
+        history = history.filter(item => {
+          const key = item.id || item.name;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+
+        const now = new Date();
+        let updated = false;
+
+        tickets.forEach((t) => {
+          const isSeason = t.type === "season";
+          const typeText = isSeason ? "Kausilippu 30 vrk" : "Kertalippu";
+          const uniqueId = `ticket-${t.type}-${t.zone}`;
+          const ticketName = `${typeText} – ${t.zone}`;
+
+          // Ostoaika nykyhetkestä taaksepäin:
+          // Kausilippu: 15 päivää ja 3 tuntia
+          // Kertalippu: 10 minuuttia
+          const purchaseDate = isSeason
+            ? new Date(now.getTime() - (15 * 24 * 60 * 60 * 1000 + 3 * 60 * 60 * 1000))
+            : new Date(now.getTime() - (10 * 60 * 1000));
+
+          const d = String(purchaseDate.getDate()).padStart(2, "0");
+          const m = String(purchaseDate.getMonth() + 1).padStart(2, "0");
+          const y = purchaseDate.getFullYear();
+          const currentMonthName = MONTH_NAMES[purchaseDate.getMonth()];
+          const timeStr = String(purchaseDate.getHours()).padStart(2, "0") + ":" + String(purchaseDate.getMinutes()).padStart(2, "0");
+          const dateStr = `${d}.${m}.${y} klo ${timeStr}`;
+
+          const price = isSeason ? "70.60 €" : (ZONE_PRICES[t.zone] ? ZONE_PRICES[t.zone] + " €" : "3.10 €");
+
+          const existingIdx = history.findIndex(item =>
+            item.id === uniqueId ||
+            item.name === ticketName ||
+            (item.id && item.id.startsWith("ticket-") && item.name && item.name.includes(t.zone))
+          );
+
+          if (existingIdx !== -1) {
+            // Päivitetään olemassa oleva, ÄLÄ DUPLIKOI!
+            history[existingIdx].id = uniqueId;
+            history[existingIdx].name = ticketName;
+            history[existingIdx].dateStr = dateStr;
+            history[existingIdx].month = currentMonthName;
+            history[existingIdx].year = y;
+            history[existingIdx].price = price;
+            updated = true;
+          } else {
+            // Lisätään vain kerran
+            history.unshift({
+              id: uniqueId,
+              name: ticketName,
+              dateStr: dateStr,
+              month: currentMonthName,
+              year: y,
+              price: price,
+              vat: "Sis. alv. 13.5 %"
+            });
+            updated = true;
+          }
+        });
+
+        if (updated) {
+          localStorage.setItem("hsl_purchase_history", JSON.stringify(history));
+        }
+
+        const combined = [...history];
+        SEED_HISTORY.forEach(s => {
+          if (!combined.some(item => item.id === s.id)) {
+            combined.push(s);
+          }
+        });
+
+        return combined;
+      }
+
+      function renderOstohistoria() {
+        const historyList = loadPurchaseHistory();
+        const scrollArea = document.getElementById("ostohistoriaScrollArea");
+        if (!scrollArea) return;
+
+        const groups = {};
+        historyList.forEach(item => {
+          const key = `${item.month} ${item.year}`;
+          if (!groups[key]) groups[key] = { month: item.month, items: [] };
+          groups[key].items.push(item);
+        });
+
+        let html = "";
+        for (const [key, group] of Object.entries(groups)) {
+          const groupId = group.month.toLowerCase().replace(/[^a-z0-9]/g, "");
+          html += `
+            <div class="oh-month-header">
+              <span class="oh-month-title">${group.month}</span>
+              <div class="oh-checkbox" data-group="${groupId}" role="checkbox" aria-checked="false" tabindex="0"></div>
+            </div>
+          `;
+
+          group.items.forEach(t => {
+            html += `
+              <div class="oh-ticket-row" data-group="${groupId}">
+                <div class="oh-ticket-info">
+                  <span class="oh-ticket-name">${t.name}</span>
+                  <span class="oh-ticket-date">${t.dateStr}</span>
+                  <div class="oh-ticket-price-line">
+                    <span class="oh-ticket-price">${t.price}</span>
+                    <span class="oh-ticket-vat">${t.vat}</span>
+                  </div>
+                </div>
+                <div class="oh-row-actions">
+                  <button type="button" class="oh-chevron-btn" aria-label="Näytä tiedot">
+                    <img src="images/caret.svg" class="caret-right" alt="Näytä">
+                  </button>
+                  <div class="oh-divider"></div>
+                  <div class="oh-checkbox" role="checkbox" aria-checked="false" tabindex="0"></div>
+                </div>
+              </div>
+            `;
+          });
+        }
+
+        scrollArea.innerHTML = html;
+
+        scrollArea.querySelectorAll(".oh-checkbox").forEach(box => {
+          box.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const isChecked = box.classList.toggle("checked");
+            box.setAttribute("aria-checked", String(isChecked));
+
+            const group = box.dataset.group;
+            if (group) {
+              scrollArea.querySelectorAll(`.oh-ticket-row[data-group="${group}"] .oh-checkbox`).forEach(rowBox => {
+                rowBox.classList.toggle("checked", isChecked);
+                rowBox.setAttribute("aria-checked", String(isChecked));
+              });
+            }
+          });
+        });
+      }
+
+      // ==========================================
+      //  OSTOHISTORIA VALIKON AVAUS & SULKEMINEN
+      // ==========================================
+      const ticketHistoryBtn = document.querySelector(".ticket-history");
+      const ostohistoriaOverlay = document.getElementById("ostohistoriaOverlay");
+      const closeHistoryBtn = document.getElementById("closeHistoryBtn");
+      const ohNavTickets = document.getElementById("ohNavTickets");
+
+      function openHistory() {
+        renderOstohistoria();
+        ostohistoriaOverlay.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeHistory() {
+        ostohistoriaOverlay.classList.remove("open");
+        document.body.style.overflow = "";
+      }
+
+      if (ticketHistoryBtn) {
+        ticketHistoryBtn.addEventListener("click", openHistory);
+      }
+
+      if (closeHistoryBtn) {
+        closeHistoryBtn.addEventListener("click", closeHistory);
+      }
+
+      if (ohNavTickets) {
+        ohNavTickets.addEventListener("click", closeHistory);
+      }
+    </script>
+
+    <!-- SERVICE WORKER + PWA -->
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("sw.js").catch(() => {});
+        });
+      }
+
+      let deferredPrompt = null;
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        console.log("📱 PWA asennettavissa (Android)");
+      });
+
+      window.addEventListener("appinstalled", () => {
+        console.log("✅ PWA asennettu!");
+        deferredPrompt = null;
+      });
+
+      function isIOS() {
+        return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      }
+      function isStandalone() {
+        return window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+      }
+      if (isIOS() && !isStandalone()) {
+        console.log("📱 iOS: Lisää aloitusnäytölle Safarin jakovalikosta");
+      }
+    </script>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        function makeOstaLippuClickable() {
+          const allElements = document.querySelectorAll('*');
+
+          allElements.forEach(el => {
+            if (el.children.length === 0 && el.textContent.trim() === "Osta lippu") {
+              el.style.cursor = "pointer";
+              el.style.textDecoration = "none";
+
+              if (!el.dataset.clickBound) {
+                el.dataset.clickBound = "true";
+                el.addEventListener('click', function(e) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  window.location.href = "index.html";
+                });
+              }
+
+              const parent = el.closest('a') || el.closest('div');
+              if (parent && !parent.dataset.clickBound) {
+                parent.dataset.clickBound = "true";
+                parent.style.cursor = "pointer";
+                parent.addEventListener('click', function(e) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  window.location.href = "index.html";
+                });
+              }
+            }
+          });
+        }
+
+        makeOstaLippuClickable();
+
+        const observer = new MutationObserver(makeOstaLippuClickable);
+        observer.observe(document.body, {
+          childList: true,
+          subtree: true
+        });
+      });
+    </script>
+</body>
+</html>
