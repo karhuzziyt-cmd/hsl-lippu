@@ -128,6 +128,12 @@
             color: #4b5563;
             margin: 0;
             letter-spacing: -0.01em;
+            cursor: pointer;
+            display: inline-block;
+            transition: color 0.15s ease;
+        }
+        .koti-username:hover {
+            color: #111827;
         }
 
         .koti-pfp-btn {
@@ -545,7 +551,7 @@
       <header class="koti-page-header">
         <div class="koti-greeting-wrap">
           <h1 class="koti-greeting" id="greetingText">Hyvää päivää!</h1>
-          <p class="koti-username">Onni</p>
+          <p class="koti-username" id="kotiUsernameText">Onni</p>
         </div>
         <button type="button" class="koti-pfp-btn" aria-label="Profiili">
           <img src="images/pfp.png" class="koti-pfp-img" alt="Profiili" onerror="this.onerror=null; this.src='images/child.svg';">
@@ -677,6 +683,7 @@
           if (liputMain) liputMain.style.display = "none";
           document.title = "HSL - Koti";
           updateGreeting();
+          updateKotiUsername();
         } else {
           document.body.setAttribute("data-active-tab", "liput");
           document.body.style.backgroundColor = "#f4f4f5";
@@ -704,9 +711,20 @@
     </script>
 
     <!-- ========================================================
-         KOTI LOGIC: KELLONAJAN MUKAINEN TERVEHDYS
+         KOTI LOGIC: NIMEN PÄIVITYS JA KELLONAJAN MUKAINEN TERVEHDYS
          ======================================================== -->
     <script>
+      function updateKotiUsername() {
+        const savedName = localStorage.getItem("kotiUsername") || "Onni";
+        const usernameEls = document.querySelectorAll(".koti-username");
+        usernameEls.forEach(el => {
+          el.textContent = savedName;
+        });
+      }
+
+      updateKotiUsername();
+      window.addEventListener("storage", updateKotiUsername);
+
       function updateGreeting() {
         const hour = new Date().getHours();
         let greeting = "Hyvää päivää!";
