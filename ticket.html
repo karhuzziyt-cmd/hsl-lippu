@@ -565,38 +565,8 @@
 
       <hr class="koti-divider" style="margin-top: 14px; margin-bottom: 20px;">
 
-      <!-- News Cards -->
-      <section class="koti-news-list">
-        <!-- News Card 1: Metro -->
-        <article class="koti-news-card">
-          <div class="koti-news-img-wrap">
-            <img src="images/metrouutinen.png" class="koti-news-img" alt="Kampin uusi metroaseman sisäänkäynti" onerror="this.onerror=null; this.src='images/single.svg';">
-          </div>
-          <div class="koti-news-body">
-            <p class="koti-news-title-line">
-              <span class="koti-news-category">Liikenne</span>
-              <span class="koti-news-separator">|</span>
-              <span class="koti-news-headline">Kampin uusi metroaseman sisäänkäynti avautuu 12.10. - vaihtaminen help...</span>
-            </p>
-            <p class="koti-news-date">16.9.2026</p>
-          </div>
-        </article>
-
-        <!-- News Card 2: Bussi -->
-        <article class="koti-news-card">
-          <div class="koti-news-img-wrap">
-            <img src="images/bussihaikka.png" class="koti-news-img" alt="Bussiliikenteen muutokset" onerror="this.onerror=null; this.src='images/single.svg';">
-          </div>
-          <div class="koti-news-body">
-            <p class="koti-news-title-line">
-              <span class="koti-news-category">Liikenne</span>
-              <span class="koti-news-separator">|</span>
-              <span class="koti-news-headline">Bussiliikenteessä poikkeusreittejä ja muutoksia syysliikenteessä</span>
-            </p>
-            <p class="koti-news-date">14.9.2026</p>
-          </div>
-        </article>
-      </section>
+      <!-- News Cards (Dynamically loaded from Firebase) -->
+      <section class="koti-news-list" id="kotiNewsList"></section>
     </main>
 
     <!-- ========================================================
@@ -1287,6 +1257,97 @@
           childList: true,
           subtree: true
         });
+      });
+    </script>
+
+    <!-- ========================================================
+         FIREBASE REALTIME DATABASE UUTISET (KOTI-VALIKKO)
+         ======================================================== -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+      import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDo6e52Zb6y2ca3vVAW8JVgpKEJGtPE2n8",
+        authDomain: "paivanvari2026.firebaseapp.com",
+        databaseURL: "https://paivanvari2026-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "paivanvari2026",
+        storageBucket: "paivanvari2026.firebasestorage.app",
+        messagingSenderId: "112024049266",
+        appId: "1:112024049266:web:9f6e57c3a6dc0d3625d4eb"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+      const uutisetRef = ref(db, 'uutiset');
+      const newsListEl = document.getElementById('kotiNewsList');
+
+      const defaultNews = [
+        {
+          id: "def-1",
+          kuva: "images/metrouutinen.png",
+          kategoria: "Liikenne",
+          otsikko: "Kampin uusi metroaseman sisäänkäynti avautuu 12.10. - vaihtaminen help...",
+          pvm: "16.9.2026"
+        },
+        {
+          id: "def-2",
+          kuva: "images/bussihaikka.png",
+          kategoria: "Liikenne",
+          otsikko: "Bussiliikenteessä poikkeusreittejä ja muutoksia syysliikenteessä",
+          pvm: "14.9.2026"
+        }
+      ];
+
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function renderNews(items) {
+        if (!newsListEl) return;
+        if (!items || items.length === 0) {
+          newsListEl.innerHTML = '';
+          return;
+        }
+
+        newsListEl.innerHTML = items.map(item => `
+          <article class="koti-news-card">
+            <div class="koti-news-img-wrap">
+              <img src="${escapeHtml(item.kuva || 'images/single.svg')}" class="koti-news-img" alt="${escapeHtml(item.otsikko || '')}" onerror="this.onerror=null; this.src='images/single.svg';">
+            </div>
+            <div class="koti-news-body">
+              <p class="koti-news-title-line">
+                <span class="koti-news-category">${escapeHtml(item.kategoria || 'Liikenne')}</span>
+                <span class="koti-news-separator">|</span>
+                <span class="koti-news-headline">${escapeHtml(item.otsikko || '')}</span>
+              </p>
+              <p class="koti-news-date">${escapeHtml(item.pvm || '')}</p>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      // Initial render with default news while loading
+      renderNews(defaultNews);
+
+      onValue(uutisetRef, (snapshot) => {
+        const data = snapshot.val();
+        if (!data || Object.keys(data).length === 0) {
+          renderNews(defaultNews);
+          return;
+        }
+        const items = Object.entries(data)
+          .map(([key, val]) => ({ id: key, ...val }))
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        renderNews(items);
+      }, (error) => {
+        console.error("Firebase uutiset error:", error);
       });
     </script>
 </body>
