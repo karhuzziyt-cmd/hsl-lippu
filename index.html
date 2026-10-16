@@ -1588,6 +1588,9 @@
                 </svg>
                 <span>Avaa lippusi</span>
             </button>
+            <button type="button" id="liteBuyBtn" style="background: transparent; border: none; color: var(--text-dim); font-size: 11.5px; font-weight: 600; cursor: pointer; text-align: center; font-family: inherit; padding: 6px 8px 0; text-decoration: underline; text-underline-offset: 3px; opacity: 0.85; display: block; width: 100%;">
+                avaa lite versio pienemmille näyöille ja vanhemmille laitteille
+            </button>
         </div>
     </div>
 
@@ -2350,7 +2353,10 @@
         renderTickets();
       });
 
-      function openTickets() {
+      function openTickets(targetUrl) {
+        if (!targetUrl || typeof targetUrl !== "string") {
+          targetUrl = "ticket.html";
+        }
         if (kotiNameInput) {
           localStorage.setItem("kotiUsername", kotiNameInput.value.trim() || "Onni");
         }
@@ -2378,13 +2384,17 @@
         localStorage.setItem("colorMode", colorMode);
         localStorage.setItem("tickets", JSON.stringify(finalTickets));
 
-        window.location.href = "ticket.html";
+        window.location.href = targetUrl;
       }
 
-      document.getElementById("buyBtn").addEventListener("click", openTickets);
+      document.getElementById("buyBtn").addEventListener("click", () => openTickets("ticket.html"));
+      const liteBuyBtn = document.getElementById("liteBuyBtn");
+      if (liteBuyBtn) {
+        liteBuyBtn.addEventListener("click", () => openTickets("lite.html"));
+      }
       document.querySelector(".lippusi-link").addEventListener("click", (e) => {
         e.preventDefault();
-        openTickets();
+        openTickets("ticket.html");
       });
 
       updateModeUI();
