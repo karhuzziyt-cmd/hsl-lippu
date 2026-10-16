@@ -1255,17 +1255,38 @@
         <!-- Wizard Steps Container -->
         <div id="wizardSteps" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
             <div class="wizard-progress-bar">
-                <span class="progress-step-text" id="stepCounterText">Vaihe 1 / 5</span>
+                <span class="progress-step-text" id="stepCounterText">Vaihe 1 / 6</span>
                 <div class="progress-track">
-                    <div class="progress-fill" id="progressFill" style="width: 20%;"></div>
+                    <div class="progress-fill" id="progressFill" style="width: 16.66%;"></div>
                 </div>
-                <span class="progress-step-text" id="stepCategoryText">Matkustaja</span>
+                <span class="progress-step-text" id="stepCategoryText">Nimi</span>
             </div>
 
-            <!-- Step 1: Matkustajaryhmä -->
+            <!-- Step 1: Koti-valikon nimi -->
             <div class="step-view active" id="step1">
                 <div class="wizard-card">
                     <div class="wizard-step-badge">1. Asetus</div>
+                    <h2 class="wizard-question">Valitse Koti-valikon nimi</h2>
+                    <p class="wizard-subtitle">Nimi näkyy sovelluksen Koti-näkymässä tervehdyksen yhteydessä (oletus: Onni).</p>
+
+                    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
+                        <input 
+                            type="text" 
+                            id="wizardNameInput" 
+                            placeholder="Onni" 
+                            value="Onni" 
+                            maxlength="30"
+                            style="width: 100%; height: 48px; background: rgba(0, 0, 0, 0.4); border: 1.5px solid var(--border-glass); border-radius: var(--radius-btn); color: #fff; font-family: inherit; font-size: 15px; font-weight: 700; padding: 0 16px; outline: none; transition: border-color 0.2s;"
+                        >
+                        <span style="font-size: 11px; color: var(--text-muted);">Voit vaihtaa nimen myöhemmin myös hallintapaneelista.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Matkustajaryhmä -->
+            <div class="step-view" id="step2">
+                <div class="wizard-card">
+                    <div class="wizard-step-badge">2. Asetus</div>
                     <h2 class="wizard-question">Valitse oletusmatkustajaryhmä</h2>
                     <p class="wizard-subtitle">Mille ryhmälle lippusi luodaan oletuksena?</p>
 
@@ -1288,10 +1309,10 @@
                 </div>
             </div>
 
-            <!-- Step 2: Lipputyyppi -->
-            <div class="step-view" id="step2">
+            <!-- Step 3: Lipputyyppi -->
+            <div class="step-view" id="step3">
                 <div class="wizard-card">
-                    <div class="wizard-step-badge">2. Asetus</div>
+                    <div class="wizard-step-badge">3. Asetus</div>
                     <h2 class="wizard-question">Kertalippu vai kausilippu?</h2>
                     <p class="wizard-subtitle">Valitse lipun oletustyyppi.</p>
 
@@ -1314,10 +1335,10 @@
                 </div>
             </div>
 
-            <!-- Step 3: Oletusvyöhyke -->
-            <div class="step-view" id="step3">
+            <!-- Step 4: Oletusvyöhyke -->
+            <div class="step-view" id="step4">
                 <div class="wizard-card">
-                    <div class="wizard-step-badge">3. Asetus</div>
+                    <div class="wizard-step-badge">4. Asetus</div>
                     <h2 class="wizard-question">Valitse oletusvyöhyke</h2>
                     <p class="wizard-subtitle">Alueet, joilla matkustat useimmiten. (näitä voi vaihtaa määrityksen jälkeen)</p>
 
@@ -1336,10 +1357,10 @@
                 </div>
             </div>
 
-            <!-- Step 4: Custom QR Upload -->
-            <div class="step-view" id="step4">
+            <!-- Step 5: Custom QR Upload -->
+            <div class="step-view" id="step5">
                 <div class="wizard-card">
-                    <div class="wizard-step-badge">4. Asetus</div>
+                    <div class="wizard-step-badge">5. Asetus</div>
                     <h2 class="wizard-question">Oma QR-koodi (valinnainen)</h2>
                     <p class="wizard-subtitle">Voit ladata oman QR-koodin lipullesi tai käyttää oletusta.</p>
 
@@ -1365,10 +1386,10 @@
                 </div>
             </div>
 
-            <!-- Step 5: Asennustapa (PWA vs Browser) -->
-            <div class="step-view" id="step5">
+            <!-- Step 6: Asennustapa (PWA vs Browser) -->
+            <div class="step-view" id="step6">
                 <div class="wizard-card">
-                    <div class="wizard-step-badge">5. Viimeistely</div>
+                    <div class="wizard-step-badge">6. Viimeistely</div>
                     <h2 class="wizard-question">Asennetaanko LiputHSL APP?</h2>
                     <p class="wizard-subtitle">Valitse asennus kotinäytölle tai selauskäyttö.</p>
 
@@ -1636,9 +1657,10 @@
         }
 
         // Setup wizard state
-        let currentStep = 0; // 0 = welcome, 1 = age, 2 = type, 3 = zone, 4 = qr, 5 = install
-        const totalSteps = 5;
+        let currentStep = 0; // 0 = welcome, 1 = name, 2 = age, 3 = type, 4 = zone, 5 = qr, 6 = install
+        const totalSteps = 6;
 
+        let setupName = localStorage.getItem("kotiUsername") || "Onni";
         let setupAge = "Adult";
         let setupType = "single";
         let setupZone = "AB";
@@ -1657,12 +1679,24 @@
 
         const stepTitles = [
           "",
+          "Nimi",
           "Matkustaja",
           "Lipputyyppi",
           "Oletusvyöhyke",
           "QR-koodi",
           "Viimeistely"
         ];
+
+        const wizardNameInput = document.getElementById("wizardNameInput");
+        if (wizardNameInput) {
+          wizardNameInput.value = setupName;
+          wizardNameInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              wizardNextBtn.click();
+            }
+          });
+        }
 
         startSetupBtn.addEventListener("click", () => {
           welcomeScreen.style.display = "none";
@@ -1785,6 +1819,15 @@
         });
 
         function finishSetup() {
+          if (wizardNameInput) {
+            setupName = wizardNameInput.value.trim() || "Onni";
+          }
+          localStorage.setItem("kotiUsername", setupName);
+          const kotiNameInput = document.getElementById("kotiNameInput");
+          if (kotiNameInput) {
+            kotiNameInput.value = setupName;
+          }
+
           // Save default configured ticket
           const tickets = [{
             ageGroup: setupAge,
@@ -1875,7 +1918,7 @@
           <div class="ilmoitus-card" data-id="${item.id}">
             <div class="ilmoitus-icon-wrap" aria-label="Tiedote">
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" r="10"></circle>
+                <circle cx="12" cy="12" r="10"></circle>
                 <line x1="12" y1="16" x2="12" y2="12"></line>
                 <line x1="12" y1="8" x2="12.01" y2="8"></line>
               </svg>
