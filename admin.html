@@ -421,7 +421,7 @@
             border-color: rgba(248, 113, 113, 0.3);
         }
 
-        /* Active Announcements List styles */
+        /* Active Announcements and News List styles */
         .active-announcements-list {
             display: flex;
             flex-direction: column;
@@ -507,7 +507,7 @@
         <!-- Sticky Navigation Header -->
         <header>
             <nav>
-                <a href="index.html" class="back-nav-btn">
+                <a href="tickethome.html" class="back-nav-btn">
                     <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                         <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
@@ -526,7 +526,7 @@
                 </svg>
             </div>
             <h2>Admin-kirjautuminen</h2>
-            <p>Kirjaudu sisään hallinnoidaksesi tiedotteita ja asetuksia.</p>
+            <p>Kirjaudu sisään hallinnoidaksesi tiedotteita, koti-uutisia ja asetuksia.</p>
 
             <div class="input-group">
                 <input type="email" id="adminEmail" class="login-input" placeholder="Sähköpostiosoite" autocomplete="username">
@@ -570,6 +570,46 @@
                         <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </a>
+            </section>
+
+            <!-- News Management Section (Koti-valikon uutiset) -->
+            <section class="admin-card">
+                <div class="admin-card-header">
+                    <h2>
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1m2 13a2 2 0 0 1-2-2V7m2 13a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span>Koti-valikon uutiset</span>
+                    </h2>
+                </div>
+                <p>Lisää ja hallitse Koti-valikon uutiskortteja suoraan sovellukseen. Voit asettaa uutisen kuvan URL-osoitteen, kategorian ja otsikon.</p>
+
+                <div class="input-group">
+                    <input type="text" id="newsCategory" class="login-input" placeholder="Kategoria (esim. Liikenne)" value="Liikenne">
+                    <input type="text" id="newsHeadline" class="login-input" placeholder="Uutisen otsikkoteksti...">
+                    <input type="text" id="newsImageUrl" class="login-input" placeholder="Kuvan URL (esim. images/metrouutinen.png tai https://...)">
+                    <input type="text" id="newsDate" class="login-input" placeholder="Päivämäärä (esim. 16.10.2026, tyhjä = nykyinen päivä)">
+
+                    <button type="button" id="saveNewsBtn" class="action-btn blue">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                        <span>Lisää uutinen</span>
+                    </button>
+                </div>
+                <div class="status-msg" id="newsStatus"></div>
+
+                <!-- Active News List -->
+                <div style="margin-top: 10px; border-top: 1px solid var(--border-glass); padding-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <span style="font-size: 13px; font-weight: 800; color: #fff;">Aktiiviset uutiset</span>
+                        <span id="newsCountBadge" style="font-size: 11px; font-weight: 700; color: #38bdf8; background: rgba(0, 122, 201, 0.2); border: 1px solid rgba(56, 189, 248, 0.3); padding: 2px 8px; border-radius: 10px;">0 kpl</span>
+                    </div>
+                    <div id="activeNewsList" class="active-announcements-list">
+                        <div style="font-size: 12px; color: var(--text-muted); font-style: italic; padding: 6px 0;">Ladataan uutisia...</div>
+                    </div>
+                </div>
             </section>
 
             <!-- Announcements Management Section -->
@@ -636,8 +676,9 @@
       const auth = getAuth(app);
       const db = getDatabase(app);
 
-      // Dedicated Firebase path for multiple announcements
+      // Dedicated Firebase paths
       const ilmoituksetRef = ref(db, 'ilmoitukset');
+      const uutisetRef = ref(db, 'uutiset');
 
       const loginSection = document.getElementById("loginSection");
       const adminPanel = document.getElementById("adminPanel");
@@ -647,6 +688,10 @@
       const announcementStatus = document.getElementById("announcementStatus");
       const activeAnnouncementsList = document.getElementById("activeAnnouncementsList");
       const announcementCountBadge = document.getElementById("announcementCountBadge");
+
+      const newsStatus = document.getElementById("newsStatus");
+      const activeNewsList = document.getElementById("activeNewsList");
+      const newsCountBadge = document.getElementById("newsCountBadge");
 
       function escapeHtml(str) {
         if (!str) return '';
@@ -709,7 +754,111 @@
         }
       });
 
-      // Add new announcement to dedicated 'ilmoitukset' node
+      // ==========================================
+      //  UUTISTEN HALLINTA (KOTI-VALIKKO)
+      // ==========================================
+      document.getElementById("saveNewsBtn").addEventListener("click", async () => {
+        const headline = document.getElementById("newsHeadline").value.trim();
+        const category = document.getElementById("newsCategory").value.trim() || "Liikenne";
+        const imageUrl = document.getElementById("newsImageUrl").value.trim() || "images/metrouutinen.png";
+        let dateStr = document.getElementById("newsDate").value.trim();
+
+        if (!headline) {
+          showStatus(newsStatus, "Kirjoita uutisen otsikko!", "error");
+          return;
+        }
+
+        if (!dateStr) {
+          const now = new Date();
+          dateStr = `${now.getDate()}.${now.getMonth() + 1}.${now.getFullYear()}`;
+        }
+
+        try {
+          const timestamp = Date.now();
+          await set(ref(db, 'uutiset/' + timestamp), {
+            id: String(timestamp),
+            otsikko: headline,
+            kategoria: category,
+            kuva: imageUrl,
+            pvm: dateStr,
+            timestamp: timestamp,
+            admin: auth.currentUser?.email || "admin"
+          });
+
+          showStatus(newsStatus, "Uutinen lisätty onnistuneesti!", "success");
+          document.getElementById("newsHeadline").value = "";
+          document.getElementById("newsImageUrl").value = "";
+          document.getElementById("newsDate").value = "";
+        } catch (error) {
+          showStatus(newsStatus, "Virhe lisäyksessä: " + error.message, "error");
+        }
+      });
+
+      // Realtime listener for active news in admin panel
+      onValue(uutisetRef, (snapshot) => {
+        const data = snapshot.val();
+        if (!data || Object.keys(data).length === 0) {
+          newsCountBadge.textContent = "0 kpl";
+          activeNewsList.innerHTML = `<div style="font-size: 12px; color: var(--text-muted); font-style: italic; padding: 6px 0;">Ei lisättyjä uutisia (Koti-valikko käyttää oletusuutisia).</div>`;
+          return;
+        }
+
+        const items = Object.entries(data)
+          .map(([key, val]) => ({ id: key, ...val }))
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+        newsCountBadge.textContent = `${items.length} kpl`;
+
+        activeNewsList.innerHTML = items.map((item) => {
+          return `
+            <div class="announcement-item" data-id="${item.id}">
+              <div style="width: 44px; height: 44px; border-radius: 8px; overflow: hidden; background: #1e293b; flex-shrink: 0;">
+                <img src="${escapeHtml(item.kuva || 'images/single.svg')}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null; this.src='images/single.svg';">
+              </div>
+              <div class="announcement-item-content">
+                <div class="announcement-item-text">
+                  <span style="color: #38bdf8; font-size: 11px; font-weight: 700;">[${escapeHtml(item.kategoria || 'Liikenne')}]</span>
+                  ${escapeHtml(item.otsikko || '')}
+                </div>
+                <div class="announcement-item-meta">
+                  <span>${escapeHtml(item.pvm || '')}</span>
+                  ${item.admin ? `<span>• ${escapeHtml(item.admin)}</span>` : ''}
+                </div>
+              </div>
+              <button type="button" class="announcement-delete-btn news-delete-btn" data-id="${item.id}" title="Poista uutinen">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
+                <span>Poista</span>
+              </button>
+            </div>
+          `;
+        }).join('');
+      });
+
+      // Delete news item from Firebase
+      activeNewsList.addEventListener("click", async (e) => {
+        const delBtn = e.target.closest(".news-delete-btn");
+        if (!delBtn) return;
+        const id = delBtn.dataset.id;
+        if (!id) return;
+
+        delBtn.disabled = true;
+        delBtn.style.opacity = "0.5";
+
+        try {
+          await remove(ref(db, 'uutiset/' + id));
+          showStatus(newsStatus, "Uutinen poistettu!", "success");
+        } catch (error) {
+          showStatus(newsStatus, "Virhe poistossa: " + error.message, "error");
+          delBtn.disabled = false;
+          delBtn.style.opacity = "1";
+        }
+      });
+
+      // ==========================================
+      //  TIEDOTTEIDEN HALLINTA
+      // ==========================================
       document.getElementById("saveAnnouncementBtn").addEventListener("click", async () => {
         const text = document.getElementById("announcementText").value.trim();
         if (!text) {
@@ -775,7 +924,7 @@
 
       // Delete announcement from Firebase
       activeAnnouncementsList.addEventListener("click", async (e) => {
-        const delBtn = e.target.closest(".announcement-delete-btn");
+        const delBtn = e.target.closest(".announcement-delete-btn:not(.news-delete-btn)");
         if (!delBtn) return;
         const id = delBtn.dataset.id;
         if (!id) return;
