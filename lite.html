@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0">
+    <title>HSL Lippu</title>
+
+    <link rel="manifest" href="js/manifest.json">
+    <meta name="theme-color" content="#ffffff">
+
+    <!-- PWA Android -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="HSL Lippu">
+
+    <!-- PWA iOS -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="HSL Lippu">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/icon-180.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="images/icon-180.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="images/icon-120.png">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="64x64" href="images/favicon-64.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="images/icon-512.png">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Optional external CSS link -->
+    <link rel="stylesheet" href="css/ticket.css">
+
+    <style>
+        /* ============ EMBEDDED COMPLETE STYLES & IPHONE 7 / IOS 15 COMPATIBILITY ============ */
+        :root {
+            /* Fallback unit for browsers without CSS Container Queries (Safari 15 on iPhone 7 / 6s / SE) */
+            --ticket-max-w: 360px;
+            --ticket-w: min(calc(100vw - 25px), 360px);
+            --cqw: calc(var(--ticket-w) / 100);
+        }
+
+        /* ============ GOTHAM ROUNDED & FONT DEFINITIONS ============ */
+        @font-face {
+            font-family: 'Gotham Rounded';
+            src: url('fonts/gothamrnd_medium.otf') format('opentype'),
+                 url('https://lippuinen2026.vercel.app/fonts/gothamrnd_medium.otf') format('opentype');
+            font-weight: 400 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: "Medium";
+            src: url("fonts/gothamrnd_medium.otf") format("opentype"),
+                 url("https://lippuinen2026.vercel.app/fonts/gothamrnd_medium.otf") format("opentype");
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: "Book";
+            src: url("fonts/gothamrnd_book.otf") format("opentype"),
+                 url("https://lippuinen2026.vercel.app/fonts/gothamrnd_book.otf") format("opentype");
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: "Light";
+            src: url("fonts/gothamrnd_light.otf") format("opentype"),
+                 url("https://lippuinen2026.vercel.app/fonts/gothamrnd_light.otf") format("opentype");
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: "Bold";
+            src: url("fonts/gothamrnd_bold.otf") format("opentype"),
+                 url("https://lippuinen2026.vercel.app/fonts/gothamrnd_bold.otf") format("opentype");
+            font-display: swap;
+        }
+
+        @font-face {
+            font-family: "Narrow Medium";
+            src: url("fonts/GothamXNarrowMedium.otf") format("opentype"),
+                 url("https://lippuinen2026.vercel.app/fonts/GothamXNarrowMedium.otf") format("opentype");
+            font-display: swap;
+        }
+
+        /* GENERAL RESET & SAFE AREAS FOR IPHONE 7 */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100vh;
+            height: 100dvh;
+            min-height: 100%;
+            min-height: -webkit-fill-available;
+            margin: 0;
+            overflow: hidden;
+            background-color: #f4f4f5;
+            color: #333333;
+            font-synthesis: none;
+            -webkit-font-smoothing: antialiased;
+            font-family: "Medium", -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', sans-serif;
+        }
+
+        h1, h2, h3, h4, p {
+            margin: 0;
+            font-weight: normal;
+        }
+
+        /* TOP NAVIGATION */
+        nav {
+            position: fixed;
+            z-index: 1000;
+            top: 0;
+            left: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            width: 100%;
+            height: calc(45px + constant(safe-area-inset-top, 0px));
+            height: calc(45px + env(safe-area-inset-top, 0px));
+            padding-top: constant(safe-area-inset-top, 0px);
+            padding-top: env(safe-area-inset-top, 0px);
+            background-color: #ffffff;
+            border-bottom: 1px solid #dddddd;
+            font-family: "Medium", sans-serif;
+        }
+
+        nav h1 {
+            position: static;
+            margin-bottom: 4px;
+            font-family: "Medium", sans-serif;
+            font-size: 15px;
+            line-height: 24px;
+            font-weight: normal;
+        }
+
+        nav h1.ostalippu {
+            justify-self: center;
+            color: #007ac9;
+            cursor: pointer;
+        }
+
+        nav h1.lippusi {
+            justify-self: center;
+            color: #333333;
+        }
+
+        nav hr {
+            position: absolute;
+            right: calc(10.26 * var(--cqw, 3.5px));
+            right: 10.26cqw;
+            bottom: 0;
+            width: 34%;
+            height: 3px;
+            margin: 0;
+            border: none;
+            background-color: #007ac9;
+        }
+
+        /* SCROLLABLE PAGE */
+        .scroll-area {
+            position: fixed;
+            top: calc(45px + constant(safe-area-inset-top, 0px));
+            top: calc(45px + env(safe-area-inset-top, 0px));
+            right: 0;
+            bottom: calc(84px + constant(safe-area-inset-bottom, 0px));
+            bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+            left: 0;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 40px;
+        }
+
+        /* ============ TICKET BACKGROUND & COMPATIBILITY ============ */
+        .ticket {
+            position: relative;
+            width: calc(100% - 25px);
+            max-width: 360px;
+            margin: 12.5px auto 0;
+            aspect-ratio: 360 / 510;
+            min-height: calc(min(100vw - 25px, 360px) * 1.416667);
+            background-image: url("images/ticket-bg.svg"), url("https://lippuinen2026.vercel.app/images/ticket-bg.svg");
+            background-repeat: no-repeat;
+            background-position: top center;
+            background-size: 100% 100%;
+            background-size: contain;
+            container-type: inline-size;
+            overflow: hidden;
+        }
+
+        /* QR SECTION */
+        div.qr {
+            position: relative;
+            height: calc(67.5 * var(--cqw, 3.5px));
+            height: 67.5cqw;
+        }
+
+        .qr-code {
+            position: absolute;
+            top: calc(11 * var(--cqw, 3.5px));
+            top: 11cqw;
+            left: 50%;
+            width: calc(36 * var(--cqw, 3.5px));
+            width: 36cqw;
+            height: calc(36 * var(--cqw, 3.5px));
+            height: 36cqw;
+            transform: translateX(-50%);
+            display: block;
+        }
+
+        p.qr {
+            position: absolute;
+            top: calc(50.5 * var(--cqw, 3.5px));
+            top: 50.5cqw;
+            left: 0;
+            width: 100%;
+            color: #333333;
+            font-family: "Light", sans-serif;
+            font-size: calc(4.2 * var(--cqw, 3.5px));
+            font-size: 4.2cqw;
+            line-height: calc(5.5 * var(--cqw, 3.5px));
+            line-height: 5.5cqw;
+            text-align: center;
+        }
+
+        .qr1 {
+            font-family: "Medium", sans-serif;
+        }
+
+        div.qr hr {
+            position: absolute;
+            right: 5%;
+            bottom: 0;
+            left: 5%;
+            width: 90%;
+            height: 1px;
+            margin: 0;
+            border: none;
+            background-color: #dddddd;
+        }
+
+        /* TICKET TYPE */
+        .ticket-type {
+            position: relative;
+            display: flex;
+            align-items: center;
+            height: calc(14 * var(--cqw, 3.5px));
+            height: 14cqw;
+        }
+
+        .ticket-type img {
+            position: absolute;
+            left: 8%;
+            width: calc(5 * var(--cqw, 3.5px));
+            width: 5cqw;
+            height: calc(5 * var(--cqw, 3.5px));
+            height: 5cqw;
+        }
+
+        .ticket-type h1 {
+            position: absolute;
+            left: 15.5%;
+            color: #333333;
+            font-family: "Bold", sans-serif;
+            font-size: calc(5 * var(--cqw, 3.5px));
+            font-size: 5cqw;
+            line-height: calc(6.667 * var(--cqw, 3.5px));
+            line-height: 6.667cqw;
+        }
+
+        .ticket-type hr {
+            position: absolute;
+            right: 5%;
+            bottom: 0;
+            left: 5%;
+            width: 90%;
+            height: 1px;
+            margin: 0;
+            border: none;
+            background-color: #dddddd;
+        }
+
+        /* TICKET INFORMATION */
+        .ticket-info {
+            position: relative;
+            display: flex;
+            align-items: center;
+            height: calc(16 * var(--cqw, 3.5px));
+            height: 16cqw;
+            margin-top: calc(1 * var(--cqw, 3.5px));
+            margin-top: 1cqw;
+        }
+
+        .ticket-info p {
+            position: absolute;
+            top: calc(1.7 * var(--cqw, 3.5px));
+            top: 1.7cqw;
+            color: #666666;
+            font-family: "Book", sans-serif;
+            font-size: calc(3.6 * var(--cqw, 3.5px));
+            font-size: 3.6cqw;
+            line-height: calc(5 * var(--cqw, 3.5px));
+            line-height: 5cqw;
+        }
+
+        p.voimassa {
+            left: calc(8.22 * var(--cqw, 3.5px));
+            left: 8.22cqw;
+        }
+
+        p.asiakasryhmä {
+            right: calc(13.7 * var(--cqw, 3.5px));
+            right: 13.7cqw;
+        }
+
+        .ticket-info svg {
+            position: absolute;
+            left: calc(8.22 * var(--cqw, 3.5px));
+            left: 8.22cqw;
+            margin-top: calc(3.5 * var(--cqw, 3.5px));
+            margin-top: 3.5cqw;
+            width: calc(3 * var(--cqw, 3.5px));
+            width: 3cqw;
+            height: calc(3 * var(--cqw, 3.5px));
+            height: 3cqw;
+            overflow: visible;
+        }
+
+        .ticket-info h1 {
+            position: absolute;
+            margin-top: calc(3.7 * var(--cqw, 3.5px));
+            margin-top: 3.7cqw;
+            color: #333333;
+            font-family: "Medium", sans-serif;
+            font-size: calc(5 * var(--cqw, 3.5px));
+            font-size: 5cqw;
+            line-height: calc(7 * var(--cqw, 3.5px));
+            line-height: 7cqw;
+        }
+
+        h1.voimassa {
+            left: calc(12.88 * var(--cqw, 3.5px));
+            left: 12.88cqw;
+        }
+
+        h1.asiakasryhmä {
+            right: calc(13.7 * var(--cqw, 3.5px));
+            right: 13.7cqw;
+        }
+
+        .ticket-info > img {
+            position: absolute;
+            top: calc(3 * var(--cqw, 3.5px));
+            top: 3cqw;
+            right: calc(6.85 * var(--cqw, 3.5px));
+            right: 6.85cqw;
+            width: auto;
+            height: calc(10 * var(--cqw, 3.5px));
+            height: 10cqw;
+        }
+
+        /* SPINNER */
+        div.spinner {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: calc(38.333 * var(--cqw, 3.5px));
+            height: 38.333cqw;
+            overflow: hidden;
+        }
+
+        img.spinner {
+            position: absolute;
+            top: 8%;
+            display: block;
+            width: 90%;
+            aspect-ratio: 990 / 360;
+            background: linear-gradient(to right, gray 50%, transparent 50%);
+            border-radius: 0 0 12px 12px;
+        }
+
+        div.spinner h1 {
+            position: absolute;
+            margin-bottom: 5%;
+            color: #333333;
+            font-family: "Bold", sans-serif;
+            line-height: 1;
+        }
+
+        /* Travel zone text */
+        .zone-text-2 {
+            right: calc(16 * var(--cqw, 3.5px));
+            right: 16cqw;
+            font-size: calc(19 * var(--cqw, 3.5px));
+            font-size: 19cqw;
+        }
+
+        .zone-text-3 {
+            right: calc(10 * var(--cqw, 3.5px));
+            right: 10cqw;
+            font-size: calc(18 * var(--cqw, 3.5px));
+            font-size: 18cqw;
+        }
+
+        .zone-text-3[data-zone="CDE"] {
+            right: calc(11 * var(--cqw, 3.5px));
+            right: 11cqw;
+            font-size: calc(18 * var(--cqw, 3.5px));
+            font-size: 18cqw;
+        }
+
+        .zone-text-4 {
+            font-size: calc(17 * var(--cqw, 3.5px));
+            font-size: 17cqw;
+        }
+
+        .zone-text-4[data-zone="ABCD"] {
+            right: calc(5.6 * var(--cqw, 3.5px));
+            right: 5.6cqw;
+        }
+
+        .zone-text-4[data-zone="BCDE"] {
+            right: calc(7 * var(--cqw, 3.5px));
+            right: 7cqw;
+        }
+
+        .zone-text-5 {
+            right: calc(5.5 * var(--cqw, 3.5px));
+            right: 5.5cqw;
+            font-size: calc(14 * var(--cqw, 3.5px));
+            font-size: 14cqw;
+        }
+
+        .area {
+            position: absolute;
+            top: calc(27.5 * var(--cqw, 3.5px));
+            top: 27.5cqw;
+            right: calc(15 * var(--cqw, 3.5px));
+            right: 15cqw;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .area h2 {
+            margin: 0;
+            color: #007ac9;
+            font-family: "Medium", sans-serif;
+            font-size: calc(3.8 * var(--cqw, 3.5px));
+            font-size: 3.8cqw;
+            line-height: calc(5 * var(--cqw, 3.5px));
+            line-height: 5cqw;
+        }
+
+        .info {
+            width: calc(4.5 * var(--cqw, 3.5px));
+            width: 4.5cqw;
+            height: calc(4.5 * var(--cqw, 3.5px));
+            height: 4.5cqw;
+        }
+
+        /* NEW TICKET */
+        .new-ticket {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            max-width: 360px;
+            height: calc(26 * var(--cqw, 3.5px));
+            height: 26cqw;
+            margin: calc(1 * var(--cqw, 3.5px)) auto 0;
+            margin: 1cqw auto 0;
+        }
+
+        .new-ticket p {
+            position: absolute;
+            top: calc(0.8 * var(--cqw, 3.5px));
+            top: 0.8cqw;
+            color: #333333;
+            font-family: "Book", sans-serif;
+            font-size: calc(3.8 * var(--cqw, 3.5px));
+            font-size: 3.8cqw;
+        }
+
+        .new-ticket button {
+            position: absolute;
+            top: calc(8.6 * var(--cqw, 3.5px));
+            top: 8.6cqw;
+            width: calc(58 * var(--cqw, 3.5px));
+            width: 58cqw;
+            height: calc(11.5 * var(--cqw, 3.5px));
+            height: 11.5cqw;
+            color: #ffffff;
+            background-color: #007ac9;
+            border: none;
+            border-radius: calc(5.75 * var(--cqw, 3.5px));
+            border-radius: 5.75cqw;
+            font-family: "Medium", sans-serif;
+            font-size: calc(4.6 * var(--cqw, 3.5px));
+            font-size: 4.6cqw;
+            line-height: 22px;
+            cursor: pointer;
+        }
+
+        .new-ticket hr {
+            position: absolute;
+            right: 7.5%;
+            bottom: 0px;
+            left: 7.5%;
+            width: 85%;
+            height: 1px;
+            margin: 0;
+            border: none;
+            background-color: #dddddd;
+        }
+
+        /* TICKET HISTORY */
+        .ticket-history {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            max-width: 360px;
+            height: calc(25 * var(--cqw, 3.5px));
+            height: 25cqw;
+            margin: calc(5 * var(--cqw, 3.5px)) auto;
+            margin: 5cqw auto;
+        }
+
+        .ticket-history p {
+            position: absolute;
+            top: 0;
+            color: #333333;
+            font-family: "Book", sans-serif;
+            font-size: calc(4 * var(--cqw, 3.5px));
+            font-size: 4cqw;
+        }
+
+        .ticket-history h1 {
+            position: absolute;
+            top: calc(7 * var(--cqw, 3.5px));
+            top: 7cqw;
+            color: #007ac9;
+            font-family: "Medium", sans-serif;
+            font-size: calc(4 * var(--cqw, 3.5px));
+            font-size: 4cqw;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .ticket-history img {
+            width: calc(1.54 * var(--cqw, 3.5px));
+            width: 1.54cqw;
+            height: calc(2.82 * var(--cqw, 3.5px));
+            height: 2.82cqw;
+            display: inline-block;
+        }
+
+        .empty {
+            width: 100%;
+            height: calc(15 * var(--cqw, 3.5px));
+            height: 15cqw;
+        }
+
+        /* BOTTOM NAVIGATION */
+        .bottom-nav {
+            position: fixed;
+            z-index: 1000;
+            bottom: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            height: calc(84px + constant(safe-area-inset-bottom, 0px));
+            height: calc(84px + env(safe-area-inset-bottom, 0px));
+            padding-bottom: constant(safe-area-inset-bottom, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            background-color: #ffffff;
+            border-top: 1px solid #dddddd;
+        }
+
+        .nav-item {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            margin-top: 20px;
+            gap: 1px;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .nav-item p {
+            display: block;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            color: #666666;
+            font-family: "Bold", sans-serif;
+            font-size: 10px;
+            line-height: 14px;
+            text-align: center;
+        }
+
+        .nav-icon {
+            display: block;
+            flex-shrink: 0;
+            width: 28px;
+            height: 28px;
+            margin: 0 auto;
+            background-color: #666666;
+            -webkit-mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            -webkit-mask-size: contain;
+            mask-repeat: no-repeat;
+            mask-position: center;
+            mask-size: contain;
+        }
+
+        .koti {
+            -webkit-mask-image: url("images/koti.svg"), url("https://lippuinen2026.vercel.app/images/koti.svg");
+            mask-image: url("images/koti.svg"), url("https://lippuinen2026.vercel.app/images/koti.svg");
+        }
+
+        .liput {
+            background-color: #007ac9;
+            -webkit-mask-image: url("images/liput.svg"), url("https://lippuinen2026.vercel.app/images/liput.svg");
+            mask-image: url("images/liput.svg"), url("https://lippuinen2026.vercel.app/images/liput.svg");
+        }
+
+        p.liput-nav {
+            color: #007ac9;
+        }
+
+        .reittiopas {
+            -webkit-mask-image: url("images/reittiopas.svg"), url("https://lippuinen2026.vercel.app/images/reittiopas.svg");
+            mask-image: url("images/reittiopas.svg"), url("https://lippuinen2026.vercel.app/images/reittiopas.svg");
+        }
+
+        .lisaa {
+            -webkit-mask-image: url("images/lisaa.svg"), url("https://lippuinen2026.vercel.app/images/lisaa.svg");
+            mask-image: url("images/lisaa.svg"), url("https://lippuinen2026.vercel.app/images/lisaa.svg");
+        }
+
+        /* Scoped Font for Koti view and Ostohistoria */
+        #kotiView, #kotiView * {
+            font-family: 'Gotham Rounded', 'Plus Jakarta Sans', -apple-system, sans-serif !important;
+            box-sizing: border-box;
+        }
+
+        #ostohistoriaOverlay, #ostohistoriaOverlay * {
+            font-family: 'Gotham Rounded', -apple-system, sans-serif !important;
+            box-sizing: border-box;
+        }
+
+        /* ============ ANDROID SPECIFIC ============ */
+        body.platform-android header {
+            padding-top: env(safe-area-inset-top, 0px);
+            background: #fff;
+            margin-top: -8px;
+        }
+        body.platform-android header nav {
+            background: #fff;
+            padding-bottom: 0;
+            margin-bottom: -4px;
+        }
+        body.platform-android header nav hr {
+            margin-top: -2px;
+            margin-bottom: 0;
+        }
+        body.platform-android .scroll-area {
+            margin-top: 0;
+            padding-top: 4px;
+        }
+        body.platform-android .ticket:first-child {
+            margin-top: 4px;
+        }
+        body.platform-android .bottom-nav {
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            background: #fff;
+        }
+        body.platform-android .koti-page-header {
+            padding-top: max(16px, env(safe-area-inset-top, 16px));
+        }
+
+        /* ============ KOTI VIEW STYLES ============ */
+        .koti-scroll-area {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 16px 20px 40px 20px;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .koti-page-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            padding-top: max(14px, env(safe-area-inset-top, 14px));
+            margin-bottom: 18px;
+        }
+
+        .koti-greeting-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .koti-greeting {
+            font-size: 27px;
+            font-weight: 700;
+            color: #111827;
+            margin: 0;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+        }
+
+        .koti-username {
+            font-size: 19px;
+            font-weight: 400;
+            color: #4b5563;
+            margin: 0;
+            letter-spacing: -0.01em;
+            cursor: pointer;
+            display: inline-block;
+            transition: color 0.15s ease;
+        }
+        .koti-username:hover {
+            color: #111827;
+        }
+
+        .koti-pfp-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+        }
+
+        .koti-pfp-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .koti-divider {
+            border: 0;
+            border-top: 1px solid #f0f0f2;
+            margin: 0 0 16px 0;
+        }
+
+        .koti-disruptions-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .koti-disruptions-row:active {
+            opacity: 0.7;
+        }
+
+        .koti-disruptions-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .koti-warning-icon {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .koti-disruptions-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: #111827;
+            margin: 0;
+            letter-spacing: -0.01em;
+        }
+
+        .koti-chevron-icon {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+            display: block;
+            color: #007ac9;
+        }
+
+        .koti-news-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin-top: 8px;
+        }
+
+        .koti-news-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            transition: transform 0.15s ease;
+        }
+
+        .koti-news-card:active {
+            transform: scale(0.99);
+        }
+
+        .koti-news-img-wrap {
+            width: 100%;
+            height: 195px;
+            background: #e5e7eb;
+            overflow: hidden;
+        }
+
+        .koti-news-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .koti-news-body {
+            padding: 16px 18px 18px 18px;
+        }
+
+        .koti-news-title-line {
+            font-size: 17.5px;
+            line-height: 1.35;
+            color: #111827;
+            margin: 0 0 12px 0;
+            letter-spacing: -0.01em;
+        }
+
+        .koti-news-category {
+            color: #6b7280;
+            font-weight: 400;
+        }
+
+        .koti-news-separator {
+            color: #9ca3af;
+            font-weight: 300;
+            margin: 0 4px;
+        }
+
+        .koti-news-headline {
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .koti-news-date {
+            font-size: 13.5px;
+            color: #6b7280;
+            margin: 0;
+            font-weight: 400;
+        }
+
+        /* ============ BOTTOM NAVIGATION ACTIVE STATES ============ */
+        .bottom-nav .nav-item {
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        /* Active: KOTI */
+        body[data-active-tab="koti"] .bottom-nav .nav-icon.koti {
+            background-color: #007ac9 !important;
+        }
+        body[data-active-tab="koti"] .bottom-nav .nav-icon.liput {
+            background-color: #666666 !important;
+        }
+        body[data-active-tab="koti"] .bottom-nav .koti-label {
+            color: #007ac9 !important;
+            font-weight: 700 !important;
+        }
+        body[data-active-tab="koti"] .bottom-nav .liput-label {
+            color: #666666 !important;
+            font-weight: normal !important;
+        }
+
+        /* Active: LIPUT */
+        body[data-active-tab="liput"] .bottom-nav .nav-icon.koti {
+            background-color: #666666 !important;
+        }
+        body[data-active-tab="liput"] .bottom-nav .nav-icon.liput {
+            background-color: #007ac9 !important;
+        }
+        body[data-active-tab="liput"] .bottom-nav .koti-label {
+            color: #666666 !important;
+            font-weight: normal !important;
+        }
+        body[data-active-tab="liput"] .bottom-nav .liput-label {
+            color: #007ac9 !important;
+            font-weight: 700 !important;
+        }
+
+        /* ============ OSTOHISTORIA BUTTON INTERACTION ============ */
+        .ticket-history {
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .ticket-history:active {
+            opacity: 0.75;
+        }
+
+        /* ============ OSTOHISTORIA OVERLAY ============ */
+        #ostohistoriaOverlay {
+            position: fixed;
+            inset: 0;
+            background: #ffffff;
+            z-index: 999999;
+            display: flex;
+            flex-direction: column;
+            color: #111827;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(100%);
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, visibility 0.28s;
+        }
+        #ostohistoriaOverlay.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+        }
+
+        .oh-header {
+            background: #ffffff;
+            border-bottom: 1px solid #f0f0f2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 16px 8px 10px;
+            padding-top: max(10px, env(safe-area-inset-top, 10px));
+            height: calc(56px + env(safe-area-inset-top, 0px));
+            flex-shrink: 0;
+        }
+        .oh-back-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #007ac9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .oh-back-btn:active {
+            opacity: 0.6;
+        }
+        .caret-back {
+            width: 22px;
+            height: 22px;
+            display: block;
+            transform: scaleX(-1);
+        }
+        .caret-right {
+            width: 18px;
+            height: 18px;
+            display: block;
+        }
+        .oh-header-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: #1f2937;
+            letter-spacing: -0.01em;
+            margin: 0;
+            text-align: center;
+            flex: 1;
+            line-height: 1.2;
+        }
+        .oh-header-spacer {
+            width: 44px;
+            flex-shrink: 0;
+        }
+
+        .oh-scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: calc(75px + env(safe-area-inset-bottom, 0px));
+            background: #ffffff;
+        }
+
+        .oh-month-header {
+            background: #f7f7f9;
+            border-bottom: 1px solid #e5e7eb;
+            border-top: 1px solid #e5e7eb;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .oh-month-header:first-child {
+            border-top: none;
+        }
+        .oh-month-title {
+            font-size: 15px;
+            font-weight: 500;
+            color: #374151;
+            margin: 0;
+            letter-spacing: -0.01em;
+        }
+
+        .oh-checkbox {
+            width: 22px;
+            height: 22px;
+            border-radius: 4px;
+            border: 1.5px solid #9ca3af;
+            background: #ffffff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .oh-checkbox:hover {
+            border-color: #6b7280;
+        }
+        .oh-checkbox.checked {
+            background: #007ac9;
+            border-color: #007ac9;
+        }
+        .oh-checkbox.checked::after {
+            content: '';
+            width: 5px;
+            height: 10px;
+            border: solid #ffffff;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg) translate(-1px, -1px);
+        }
+
+        .oh-ticket-row {
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .oh-ticket-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .oh-ticket-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #111827;
+            letter-spacing: -0.01em;
+            line-height: 1.25;
+        }
+        .oh-ticket-date {
+            font-size: 13.5px;
+            color: #6b7280;
+            line-height: 1.35;
+        }
+        .oh-ticket-price-line {
+            font-size: 14px;
+            line-height: 1.35;
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+        }
+        .oh-ticket-price {
+            font-weight: 700;
+            color: #111827;
+        }
+        .oh-ticket-vat {
+            font-size: 13px;
+            color: #6b7280;
+            font-weight: 400;
+        }
+
+        .oh-row-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        .oh-chevron-btn {
+            background: transparent;
+            border: none;
+            padding: 2px;
+            color: #007ac9;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .oh-chevron-btn:active {
+            opacity: 0.6;
+        }
+        .oh-divider {
+            width: 1px;
+            height: 34px;
+            background: #e5e7eb;
+            flex-shrink: 0;
+            margin: 0 1px;
+        }
+    </style>
+</head>
+
+<body data-active-tab="liput">
+    <script>
+      (function() {
+        const platform = localStorage.getItem("platform");
+        if (platform === "android") {
+          document.body.classList.add("platform-android");
+        } else if (platform === "ios") {
+          document.body.classList.add("platform-ios");
+        }
+      })();
+    </script>
+
+    <!-- ========================================================
+         KOTI VIEW (TÄSMÄLLEEN IDENTTINEN KOTI.HTML:N KANSSA)
+         ======================================================== -->
+    <main class="koti-scroll-area" id="kotiView" style="display: none;">
+      <!-- Greeting and Profile Header -->
+      <header class="koti-page-header">
+        <div class="koti-greeting-wrap">
+          <h1 class="koti-greeting" id="greetingText">Hyvää päivää!</h1>
+          <p class="koti-username" id="kotiUsernameText">Onni</p>
+        </div>
+        <button type="button" class="koti-pfp-btn" aria-label="Profiili">
+          <img src="images/pfp.png" class="koti-pfp-img" alt="Profiili" onerror="this.onerror=null; this.src='https://lippuinen2026.vercel.app/images/pfp.png';">
+        </button>
+      </header>
+
+      <hr class="koti-divider">
+
+      <!-- Disruptions Row -->
+      <div class="koti-disruptions-row" role="button" tabindex="0">
+        <div class="koti-disruptions-left">
+          <img src="images/warning.png" class="koti-warning-icon" alt="Häiriöt ja muutokset" onerror="this.onerror=null; this.src='https://lippuinen2026.vercel.app/images/warning.png';">
+          <h2 class="koti-disruptions-title">Häiriöt ja muutokset</h2>
+        </div>
+        <img src="images/caret.svg" class="koti-chevron-icon" alt="" onerror="this.onerror=null; this.src='https://lippuinen2026.vercel.app/images/caret.svg';">
+      </div>
+
+      <hr class="koti-divider" style="margin-top: 14px; margin-bottom: 20px;">
+
+      <!-- News Cards (Dynamically loaded from Firebase) -->
+      <section class="koti-news-list" id="kotiNewsList"></section>
+    </main>
+
+    <!-- ========================================================
+         LIPUT VIEW (TÄSMÄLLEEN IDENTTINEN TICKET.HTML:N KANSSA)
+         ======================================================== -->
+    <header id="liputHeader">
+      <nav>
+        <a href="index.html" style="display: contents; text-decoration: none; color: inherit">
+          <h1 class="ostalippu">Osta lippu</h1>
+        </a>
+        <h1 class="lippusi">Lippusi</h1>
+        <hr>
+      </nav>
+    </header>
+
+    <main class="scroll-area" id="liputMain">
+      <div id="ticketsContainer"></div>
+
+      <div class="new-ticket">
+        <p>Tarvitsetko lipun myös kaverille?</p>
+        <button type="button" onclick="window.location.href='index.html'">Osta uusi lippu</button>
+        <hr>
+      </div>
+
+      <div class="ticket-history" id="ticketHistoryBtn">
+        <p>Aiemmat lippuostosi</p>
+        <h1>
+          Ostohistoria
+          <img src="images/caret.svg" alt="" onerror="this.onerror=null; this.src='https://lippuinen2026.vercel.app/images/caret.svg';">
+        </h1>
+      </div>
+      <div class="empty"></div>
+    </main>
+
+    <!-- ========================================================
+         BOTTOM NAVIGATION BAR (YHDISTETTY VÄLITÖN SIIRTYMÄ ILMAN LAGIA)
+         ======================================================== -->
+    <div class="bottom-nav">
+      <div class="nav-item" id="navItemKoti" onclick="switchTab('koti')">
+        <span class="nav-icon koti"></span>
+        <p class="nav-label koti-label">KOTI</p>
+      </div>
+      <div class="nav-item" id="navItemLiput" onclick="switchTab('liput')">
+        <span class="nav-icon liput"></span>
+        <p class="nav-label liput-label liput-nav">LIPUT</p>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon reittiopas"></span>
+        <p>REITTIOPAS</p>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon lisaa"></span>
+        <p>LISÄÄ</p>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         OSTOHISTORIA OVERLAY (TÄSMÄLLEEN IDENTTINEN SCREENSHOTIN KANSSA)
+         ======================================================== -->
+    <div id="ostohistoriaOverlay" aria-modal="true" role="dialog">
+      <!-- Header -->
+      <div class="oh-header">
+        <button type="button" class="oh-back-btn" id="closeHistoryBtn" aria-label="Takaisin">
+          <img src="images/caret.svg" class="caret-back" alt="Takaisin" onerror="this.onerror=null; this.src='https://lippuinen2026.vercel.app/images/caret.svg';" style="transform: scaleX(-1);">
+        </button>
+        <h1 class="oh-header-title">Ostohistoria</h1>
+        <div class="oh-header-spacer"></div>
+      </div>
+
+      <!-- Scrollable Ticket Purchases List (Dynaamisesti täytettävä) -->
+      <div class="oh-scroll-area" id="ostohistoriaScrollArea"></div>
+
+      <!-- Bottom Navigation Bar in Ostohistoria -->
+      <div class="bottom-nav">
+        <div class="nav-item" id="ohNavKoti" onclick="closeHistory(); switchTab('koti');">
+          <span class="nav-icon koti"></span>
+          <p class="nav-label koti-label">KOTI</p>
+        </div>
+        <div class="nav-item" id="ohNavTickets" onclick="closeHistory(); switchTab('liput');">
+          <span class="nav-icon liput"></span>
+          <p class="nav-label liput-label liput-nav">LIPUT</p>
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon reittiopas"></span>
+          <p>REITTIOPAS</p>
+        </div>
+        <div class="nav-item">
+          <span class="nav-icon lisaa"></span>
+          <p>LISÄÄ</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         IPHONE 7 / IOS 15 CONTAINER QUERY POLYFILL & RESIZE SYNC
+         ======================================================== -->
+    <script>
+      function syncCqwDimensions() {
+        var screenW = window.innerWidth || document.documentElement.clientWidth || 375;
+        var ticketW = Math.min(screenW - 25, 360);
+        if (!ticketW || ticketW <= 0) ticketW = 350;
+
+        var cqwPx = (ticketW / 100) + 'px';
+        document.documentElement.style.setProperty('--cqw', cqwPx);
+        document.documentElement.style.setProperty('--ticket-w', ticketW + 'px');
+
+        var tickets = document.querySelectorAll('.ticket, .new-ticket, .ticket-history');
+        tickets.forEach(function(el) {
+          var elW = el.clientWidth || ticketW;
+          el.style.setProperty('--cqw', (elW / 100) + 'px');
+        });
+      }
+
+      window.addEventListener('resize', syncCqwDimensions);
+      window.addEventListener('orientationchange', syncCqwDimensions);
+      document.addEventListener('DOMContentLoaded', syncCqwDimensions);
+      syncCqwDimensions();
+    </script>
+
+    <!-- ========================================================
+         TAB SWITCH LOGIC (0ms MICROLAG-FREE INSTANT SWAP)
+         ======================================================== -->
+    <script>
+      function switchTab(tab, updateHash) {
+        if (updateHash === undefined) updateHash = true;
+        const kotiView = document.getElementById("kotiView");
+        const liputHeader = document.getElementById("liputHeader");
+        const liputMain = document.getElementById("liputMain");
+
+        if (tab === "koti") {
+          document.body.setAttribute("data-active-tab", "koti");
+          document.body.style.backgroundColor = "#ffffff";
+          if (kotiView) kotiView.style.display = "block";
+          if (liputHeader) liputHeader.style.display = "none";
+          if (liputMain) liputMain.style.display = "none";
+          document.title = "HSL - Koti";
+          updateGreeting();
+          updateKotiUsername();
+        } else {
+          document.body.setAttribute("data-active-tab", "liput");
+          document.body.style.backgroundColor = "#f4f4f5";
+          if (kotiView) kotiView.style.display = "none";
+          if (liputHeader) liputHeader.style.display = "block";
+          if (liputMain) liputMain.style.display = "block";
+          document.title = "HSL Lippu";
+          syncCqwDimensions();
+        }
+
+        if (updateHash) {
+          try {
+            history.replaceState(null, "", "#" + tab);
+          } catch (e) {}
+        }
+      }
+
+      // Initial tab detection based on hash, defaulting to liput
+      const initialTab = window.location.hash === "#koti" ? "koti" : "liput";
+      switchTab(initialTab, false);
+
+      window.addEventListener("hashchange", function() {
+        const targetTab = window.location.hash === "#koti" ? "koti" : "liput";
+        switchTab(targetTab, false);
+      });
+    </script>
+
+    <!-- ========================================================
+         KOTI LOGIC: NIMEN PÄIVITYS JA KELLONAJAN MUKAINEN TERVEHDYS
+         ======================================================== -->
+    <script>
+      function updateKotiUsername() {
+        const savedName = localStorage.getItem("kotiUsername") || "Onni";
+        const usernameEls = document.querySelectorAll(".koti-username");
+        usernameEls.forEach(function(el) {
+          el.textContent = savedName;
+        });
+      }
+
+      updateKotiUsername();
+      window.addEventListener("storage", updateKotiUsername);
+
+      function updateGreeting() {
+        const hour = new Date().getHours();
+        let greeting = "Hyvää päivää!";
+        if (hour >= 5 && hour < 10) {
+          greeting = "Hyvää huomenta!";
+        } else if (hour >= 10 && hour < 14) {
+          greeting = "Hyvää päivää!";
+        } else if (hour >= 14 && hour < 18) {
+          greeting = "Hyvää iltapäivää!";
+        } else {
+          greeting = "Hyvää iltaa!";
+        }
+
+        const greetingEl = document.getElementById("greetingText");
+        if (greetingEl) {
+          greetingEl.textContent = greeting;
+        }
+      }
+
+      updateGreeting();
+    </script>
+
+    <!-- ========================================================
+         LIPPU & OSTOHISTORIA LOGIC (TÄYDELLINEN & MUUTTAMATON)
+         ======================================================== -->
+    <script>
+      // Feature test for CSS container queries
+      var supportsCqw = false;
+      try {
+        supportsCqw = window.CSS && CSS.supports && CSS.supports('width', '1cqw');
+      } catch (e) {}
+
+      // ---------- shared + per-ticket settings ----------
+      const ticketColor = localStorage.getItem("ticketColor") || "Blue";
+      const ZONES = ["AB", "ABC", "ABCD", "ABCDE", "BC", "BCD", "BCDE", "CD", "CDE", "DE"];
+
+      // ==========================================
+      //  LUE KAIKKI LIPUT — ei poisteta mitään
+      // ==========================================
+      let tickets;
+      try {
+        tickets = JSON.parse(localStorage.getItem("tickets"));
+        if (!Array.isArray(tickets) || tickets.length === 0) throw new Error();
+        tickets = tickets.map(function(ticket) {
+          return {
+            ageGroup: ticket.ageGroup === "Child" ? "Child" : "Adult",
+            zone: ZONES.includes(ticket.zone) ? ticket.zone : "AB",
+            type: ticket.type === "season" ? "season" : "single",
+            purchaseTime: ticket.purchaseTime || null,
+            qrRandom1: ticket.qrRandom1 || null,
+            qrRandom2: ticket.qrRandom2 || null
+          };
+        });
+      } catch (e) {
+        tickets = [{ ageGroup: localStorage.getItem("ageGroup") || "Adult", zone: "AB", type: "single", purchaseTime: null, qrRandom1: null, qrRandom2: null }];
+      }
+
+      const colors = {
+        Blue: "#007AC9",
+        LightBlue: "#01B9E3",
+        Yellow: "#FED100",
+        Orange: "#FF6319",
+        Pink: "#F89DD0",
+        Red: "#D90349",
+        Purple: "#8C4798",
+        Green: "#00985F",
+        Lime: "#64BE1E"
+      };
+
+      // ==========================================
+      //  QR-KUVA: käytä customQr jos tallennettu
+      // ==========================================
+      function getQrImageSrc() {
+        const custom = localStorage.getItem("customQr");
+        return custom ? custom : "images/qr.png";
+      }
+
+      // ---------- JOKAISELLE LIPULLE OMA PYSYVÄ AIKA ----------
+      function ensureTicketQRData(ticket) {
+        if (!ticket.purchaseTime) {
+          const now = new Date();
+          const isSeason = ticket.type === "season";
+          const pDate = isSeason
+            ? new Date(now.getTime() - (15 * 24 * 60 * 60 * 1000 + 3 * 60 * 60 * 1000))
+            : new Date(now.getTime() - (10 * 60 * 1000));
+          const hours = String(pDate.getHours()).padStart(2, "0");
+          const minutes = String(pDate.getMinutes()).padStart(2, "0");
+          ticket.purchaseTime = hours + minutes;
+        }
+        if (!ticket.qrRandom1) {
+          let r = "";
+          for (let i = 0; i < 2; i++) r += Math.floor(Math.random() * 10);
+          ticket.qrRandom1 = r;
+        }
+        if (!ticket.qrRandom2) {
+          let r = "";
+          for (let i = 0; i < 8; i++) r += Math.floor(Math.random() * 10);
+          ticket.qrRandom2 = r;
+        }
+      }
+
+      tickets.forEach(ensureTicketQRData);
+      localStorage.setItem("tickets", JSON.stringify(tickets));
+
+      function generateQR1(ticket) {
+        return ticket.purchaseTime + ticket.qrRandom1;
+      }
+
+      function generateQR2(ticket) {
+        return ticket.qrRandom2;
+      }
+
+      // ---------- KAUSILIPUN VOIMASSAOLO ----------
+      function getSeasonExpiry() {
+        let saved = localStorage.getItem("seasonExpiry");
+        if (saved && /^\d{4}-\d{2}-\d{2}$/.test(saved)) return saved;
+
+        const now = new Date();
+        now.setDate(now.getDate() + 30);
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, "0");
+        const day = String(now.getDate()).padStart(2, "0");
+        const expiry = year + "-" + month + "-" + day;
+        localStorage.setItem("seasonExpiry", expiry);
+        return expiry;
+      }
+
+      function formatSeasonDate(isoDate) {
+        const parts = isoDate.split("-");
+        return parts[2] + "." + parts[1] + "." + parts[0];
+      }
+
+      // Builds one .ticket block
+      function createTicketElement(ticket) {
+        const el = document.createElement("div");
+        el.className = "ticket";
+
+        const isSeason = ticket.type === "season";
+        const typeLabel = isSeason ? "KAUSILIPPU - 30 vrk" : "KERTALIPPU";
+        const typeImage = isSeason ? "images/calendar.svg" : "images/single.svg";
+        const qrSrc = getQrImageSrc();
+
+        el.innerHTML = `
+          <div class="qr">
+            <img class="qr-code" src="${qrSrc}" alt="QR-koodi" onerror="this.onerror=null; this.src='https://lippuinen2026.vercel.app/images/qr.png';">
+
+            <p class="qr">
+              <span class="qr1">${generateQR1(ticket)}</span>
+              <span class="qr2">${generateQR2(ticket)}</span>
+            </p>
+
+            <hr>
+          </div>
+
+          <div class="ticket-type">
+            <img src="${typeImage}" alt="" onerror="this.onerror=null; this.src='https://lippuinen2026.vercel.app/${typeImage}';">
+            <h1>${typeLabel}</h1>
+            <hr>
+          </div>
+
+          <div class="ticket-info">
+            <p class="voimassa">Voimassa</p>
+
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 100 100"
+            >
+              <circle cx="50" cy="50" r="50" fill="#64BE1E"></circle>
+            </svg>
+
+            <h1 class="voimassa js-valid-until">xx:xx asti</h1>
+
+            <p class="asiakasryhmä js-age-label">Asiakasryhmä</p>
+            <h1 class="asiakasryhmä js-age-value">Lapsi 7-17v</h1>
+
+            <img class="js-child-icon" src="images/child.svg" alt="" onerror="this.onerror=null; this.src='https://lippuinen2026.vercel.app/images/child.svg';">
+          </div>
+
+          <div class="spinner">
+            <img class="spinner js-spinner" src="images/newspinner.svg" alt="" onerror="this.onerror=null; this.src='https://lippuinen2026.vercel.app/images/newspinner.svg';">
+
+            <h1 class="js-travel-zone-text zone-text-2">AB</h1>
+            <div class="area">
+              <img class="info" src="images/info.svg" alt="" onerror="this.onerror=null; this.src='https://lippuinen2026.vercel.app/images/info.svg';">
+              <h2>Matkustusalue</h2>
+            </div>
+          </div>
+        `;
+        return el;
+      }
+
+      const ticketsContainer = document.getElementById("ticketsContainer");
+
+      // ==========================================
+      //  NÄYTÄ KAIKKI LIPUT
+      // ==========================================
+      tickets.forEach((ticket) => {
+        const el = createTicketElement(ticket);
+        ticketsContainer.appendChild(el);
+
+        const ageValue = el.querySelector(".js-age-value");
+        const ageLabel = el.querySelector(".js-age-label");
+        const childIcon = el.querySelector(".js-child-icon");
+
+        if (ticket.ageGroup === "Adult") {
+          ageValue.textContent = "Aikuinen";
+          childIcon.style.display = "none";
+          var pos = supportsCqw ? "8.22cqw" : "calc(8.22 * var(--cqw, 3.5px))";
+          ageLabel.style.right = pos;
+          ageValue.style.right = pos;
+        } else {
+          ageValue.textContent = "Lapsi 7-17v";
+          childIcon.style.display = "block";
+          var pos = supportsCqw ? "13.7cqw" : "calc(13.7 * var(--cqw, 3.5px))";
+          ageLabel.style.right = pos;
+          ageValue.style.right = pos;
+        }
+
+        const zone = ZONES.includes(ticket.zone) ? ticket.zone : "AB";
+        const zoneText = el.querySelector(".js-travel-zone-text");
+        zoneText.textContent = zone;
+        zoneText.dataset.zone = zone;
+        zoneText.className = `js-travel-zone-text zone-text-${zone.length}`;
+
+        el.querySelector(".js-spinner").style.background = `linear-gradient(to right, ${colors[ticketColor]} 50%, transparent 50%)`;
+
+        if (ticket.type === "season") {
+          const expiryDate = getSeasonExpiry();
+          const formatted = formatSeasonDate(expiryDate);
+          const validEl = el.querySelector(".js-valid-until");
+          validEl.textContent = `${formatted} asti`;
+          validEl.dataset.season = "true";
+        }
+      });
+
+      // Synchronize dimensions for iPhone 7 fallback
+      syncCqwDimensions();
+
+      // ---------- validity countdown (vain kertalipuille) ----------
+      let expiry = new Date();
+      expiry.setMinutes(expiry.getMinutes() + 79);
+
+      function updateValidity() {
+        const now = new Date();
+
+        while (now >= expiry) {
+          expiry.setMinutes(expiry.getMinutes() + 60);
+        }
+
+        const hours = String(expiry.getHours()).padStart(2, "0");
+        const minutes = String(expiry.getMinutes()).padStart(2, "0");
+        const text = `${hours}:${minutes} asti`;
+
+        document.querySelectorAll(".js-valid-until").forEach((elm) => {
+          if (elm.dataset.season === "true") return;
+          elm.textContent = text;
+        });
+      }
+
+      updateValidity();
+      setInterval(updateValidity, 1000);
+
+      // ==========================================
+      //  OSTOHISTORIA: DYNAAMISET OSTETUT LIPUT
+      // ==========================================
+      const MONTH_NAMES = [
+        "Tammikuu", "Helmikuu", "Maaliskuu", "Huhtikuu",
+        "Toukokuu", "Kesäkuu", "Heinäkuu", "Elokuu",
+        "Syyskuu", "Lokakuu", "Marraskuu", "Joulukuu"
+      ];
+
+      const ZONE_PRICES = {
+        "AB": "3.10",
+        "BC": "3.10",
+        "CD": "3.10",
+        "D": "3.10",
+        "ABC": "4.10",
+        "BCD": "4.10",
+        "ABCD": "4.50",
+        "ABCDE": "5.50",
+        "BCDE": "5.00",
+        "CDE": "4.50",
+        "DE": "3.50"
+      };
+
+      const SEED_HISTORY = [
+        {
+          id: "seed-1",
+          name: "Vuorokausilippu – ABCD",
+          dateStr: "24.07.2026 klo 11:03",
+          month: "Heinäkuu",
+          year: 2026,
+          price: "6.90 €",
+          vat: "Sis. alv. 13.5 %"
+        },
+        {
+          id: "seed-2",
+          name: "Vuorokausilippu – BCD",
+          dateStr: "11.04.2026 klo 11:19",
+          month: "Huhtikuu",
+          year: 2026,
+          price: "6.40 €",
+          vat: "Sis. alv. 13.5 %"
+        },
+        {
+          id: "seed-3",
+          name: "Vuorokausilippu – D",
+          dateStr: "08.02.2026 klo 21:19",
+          month: "Helmikuu",
+          year: 2026,
+          price: "15.90 €",
+          vat: "Sis. alv. 13.5 %"
+        }
+      ];
+
+      function loadPurchaseHistory() {
+        let history;
+        try {
+          history = JSON.parse(localStorage.getItem("hsl_purchase_history"));
+          if (!Array.isArray(history)) history = [];
+        } catch {
+          history = [];
+        }
+
+        const seen = new Set();
+        history = history.filter(item => {
+          const key = item.id || item.name;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+
+        const now = new Date();
+        let updated = false;
+
+        tickets.forEach((t) => {
+          const isSeason = t.type === "season";
+          const typeText = isSeason ? "Kausilippu 30 vrk" : "Kertalippu";
+          const uniqueId = `ticket-${t.type}-${t.zone}`;
+          const ticketName = `${typeText} – ${t.zone}`;
+
+          const purchaseDate = isSeason
+            ? new Date(now.getTime() - (15 * 24 * 60 * 60 * 1000 + 3 * 60 * 60 * 1000))
+            : new Date(now.getTime() - (10 * 60 * 1000));
+
+          const d = String(purchaseDate.getDate()).padStart(2, "0");
+          const m = String(purchaseDate.getMonth() + 1).padStart(2, "0");
+          const y = purchaseDate.getFullYear();
+          const currentMonthName = MONTH_NAMES[purchaseDate.getMonth()];
+          const timeStr = String(purchaseDate.getHours()).padStart(2, "0") + ":" + String(purchaseDate.getMinutes()).padStart(2, "0");
+          const dateStr = `${d}.${m}.${y} klo ${timeStr}`;
+
+          const price = isSeason ? "70.60 €" : (ZONE_PRICES[t.zone] ? ZONE_PRICES[t.zone] + " €" : "3.10 €");
+
+          const existingIdx = history.findIndex(item =>
+            item.id === uniqueId ||
+            item.name === ticketName ||
+            (item.id && item.id.startsWith("ticket-") && item.name && item.name.includes(t.zone))
+          );
+
+          if (existingIdx !== -1) {
+            history[existingIdx].id = uniqueId;
+            history[existingIdx].name = ticketName;
+            history[existingIdx].dateStr = dateStr;
+            history[existingIdx].month = currentMonthName;
+            history[existingIdx].year = y;
+            history[existingIdx].price = price;
+            updated = true;
+          } else {
+            history.unshift({
+              id: uniqueId,
+              name: ticketName,
+              dateStr: dateStr,
+              month: currentMonthName,
+              year: y,
+              price: price,
+              vat: "Sis. alv. 13.5 %"
+            });
+            updated = true;
+          }
+        });
+
+        if (updated) {
+          localStorage.setItem("hsl_purchase_history", JSON.stringify(history));
+        }
+
+        const combined = [...history];
+        SEED_HISTORY.forEach(s => {
+          if (!combined.some(item => item.id === s.id)) {
+            combined.push(s);
+          }
+        });
+
+        return combined;
+      }
+
+      function renderOstohistoria() {
+        const historyList = loadPurchaseHistory();
+        const scrollArea = document.getElementById("ostohistoriaScrollArea");
+        if (!scrollArea) return;
+
+        const groups = {};
+        historyList.forEach(item => {
+          const key = `${item.month} ${item.year}`;
+          if (!groups[key]) groups[key] = { month: item.month, items: [] };
+          groups[key].items.push(item);
+        });
+
+        let html = "";
+        for (const [key, group] of Object.entries(groups)) {
+          const groupId = group.month.toLowerCase().replace(/[^a-z0-9]/g, "");
+          html += `
+            <div class="oh-month-header">
+              <span class="oh-month-title">${group.month}</span>
+              <div class="oh-checkbox" data-group="${groupId}" role="checkbox" aria-checked="false" tabindex="0"></div>
+            </div>
+          `;
+
+          group.items.forEach(t => {
+            html += `
+              <div class="oh-ticket-row" data-group="${groupId}">
+                <div class="oh-ticket-info">
+                  <span class="oh-ticket-name">${t.name}</span>
+                  <span class="oh-ticket-date">${t.dateStr}</span>
+                  <div class="oh-ticket-price-line">
+                    <span class="oh-ticket-price">${t.price}</span>
+                    <span class="oh-ticket-vat">${t.vat}</span>
+                  </div>
+                </div>
+                <div class="oh-row-actions">
+                  <button type="button" class="oh-chevron-btn" aria-label="Näytä tiedot">
+                    <img src="images/caret.svg" class="caret-right" alt="Näytä" onerror="this.onerror=null; this.src='https://lippuinen2026.vercel.app/images/caret.svg';">
+                  </button>
+                  <div class="oh-divider"></div>
+                  <div class="oh-checkbox" role="checkbox" aria-checked="false" tabindex="0"></div>
+                </div>
+              </div>
+            `;
+          });
+        }
+
+        scrollArea.innerHTML = html;
+
+        scrollArea.querySelectorAll(".oh-checkbox").forEach(box => {
+          box.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const isChecked = box.classList.toggle("checked");
+            box.setAttribute("aria-checked", String(isChecked));
+
+            const group = box.dataset.group;
+            if (group) {
+              scrollArea.querySelectorAll(`.oh-ticket-row[data-group="${group}"] .oh-checkbox`).forEach(rowBox => {
+                rowBox.classList.toggle("checked", isChecked);
+                rowBox.setAttribute("aria-checked", String(isChecked));
+              });
+            }
+          });
+        });
+      }
+
+      // ==========================================
+      //  OSTOHISTORIA VALIKON AVAUS & SULKEMINEN
+      // ==========================================
+      const ticketHistoryBtn = document.querySelector(".ticket-history");
+      const ostohistoriaOverlay = document.getElementById("ostohistoriaOverlay");
+      const closeHistoryBtn = document.getElementById("closeHistoryBtn");
+      const ohNavTickets = document.getElementById("ohNavTickets");
+
+      function openHistory() {
+        renderOstohistoria();
+        ostohistoriaOverlay.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeHistory() {
+        ostohistoriaOverlay.classList.remove("open");
+        document.body.style.overflow = "";
+      }
+
+      if (ticketHistoryBtn) {
+        ticketHistoryBtn.addEventListener("click", openHistory);
+      }
+
+      if (closeHistoryBtn) {
+        closeHistoryBtn.addEventListener("click", closeHistory);
+      }
+
+      if (ohNavTickets) {
+        ohNavTickets.addEventListener("click", closeHistory);
+      }
+    </script>
+
+    <!-- SERVICE WORKER + PWA -->
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("sw.js").catch(() => {});
+        });
+      }
+
+      let deferredPrompt = null;
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        console.log("📱 PWA asennettavissa (Android)");
+      });
+
+      window.addEventListener("appinstalled", () => {
+        console.log("✅ PWA asennettu!");
+        deferredPrompt = null;
+      });
+
+      function isIOS() {
+        return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      }
+      function isStandalone() {
+        return window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+      }
+      if (isIOS() && !isStandalone()) {
+        console.log("📱 iOS: Lisää aloitusnäytölle Safarin jakovalikosta");
+      }
+    </script>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        function makeOstaLippuClickable() {
+          const allElements = document.querySelectorAll('*');
+
+          allElements.forEach(el => {
+            if (el.children.length === 0 && el.textContent.trim() === "Osta lippu") {
+              el.style.cursor = "pointer";
+              el.style.textDecoration = "none";
+
+              if (!el.dataset.clickBound) {
+                el.dataset.clickBound = "true";
+                el.addEventListener('click', function(e) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  window.location.href = "index.html";
+                });
+              }
+
+              const parent = el.closest('a') || el.closest('div');
+              if (parent && !parent.dataset.clickBound) {
+                parent.dataset.clickBound = "true";
+                parent.style.cursor = "pointer";
+                parent.addEventListener('click', function(e) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  window.location.href = "index.html";
+                });
+              }
+            }
+          });
+        }
+
+        makeOstaLippuClickable();
+
+        const observer = new MutationObserver(makeOstaLippuClickable);
+        observer.observe(document.body, {
+          childList: true,
+          subtree: true
+        });
+      });
+    </script>
+
+    <!-- ========================================================
+         FIREBASE REALTIME DATABASE UUTISET (KOTI-VALIKKO)
+         ======================================================== -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+      import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyDo6e52Zb6y2ca3vVAW8JVgpKEJGtPE2n8",
+        authDomain: "paivanvari2026.firebaseapp.com",
+        databaseURL: "https://paivanvari2026-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "paivanvari2026",
+        storageBucket: "paivanvari2026.firebasestorage.app",
+        messagingSenderId: "112024049266",
+        appId: "1:112024049266:web:9f6e57c3a6dc0d3625d4eb"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+      const uutisetRef = ref(db, 'uutiset');
+      const newsListEl = document.getElementById('kotiNewsList');
+
+      const defaultNews = [
+        {
+          id: "def-1",
+          kuva: "images/metrouutinen.png",
+          kategoria: "Liikenne",
+          otsikko: "Kampin uusi metroaseman sisäänkäynti avautuu 12.10. - vaihtaminen help...",
+          pvm: "16.9.2026"
+        },
+        {
+          id: "def-2",
+          kuva: "images/bussihaikka.png",
+          kategoria: "Liikenne",
+          otsikko: "Bussiliikenteessä poikkeusreittejä ja muutoksia syysliikenteessä",
+          pvm: "14.9.2026"
+        }
+      ];
+
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function renderNews(items) {
+        if (!newsListEl) return;
+        if (!items || items.length === 0) {
+          newsListEl.innerHTML = '';
+          return;
+        }
+
+        newsListEl.innerHTML = items.map(item => `
+          <article class="koti-news-card">
+            <div class="koti-news-img-wrap">
+              <img src="${escapeHtml(item.kuva || 'images/single.svg')}" class="koti-news-img" alt="${escapeHtml(item.otsikko || '')}" onerror="this.onerror=null; this.src='https://lippuinen2026.vercel.app/${escapeHtml(item.kuva || 'images/single.svg')}';">
+            </div>
+            <div class="koti-news-body">
+              <p class="koti-news-title-line">
+                <span class="koti-news-category">${escapeHtml(item.kategoria || 'Liikenne')}</span>
+                <span class="koti-news-separator">|</span>
+                <span class="koti-news-headline">${escapeHtml(item.otsikko || '')}</span>
+              </p>
+              <p class="koti-news-date">${escapeHtml(item.pvm || '')}</p>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      // Initial render with default news while loading
+      renderNews(defaultNews);
+
+      onValue(uutisetRef, (snapshot) => {
+        const data = snapshot.val();
+        if (!data || Object.keys(data).length === 0) {
+          renderNews(defaultNews);
+          return;
+        }
+        const items = Object.entries(data)
+          .map(([key, val]) => ({ id: key, ...val }))
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        renderNews(items);
+      }, (error) => {
+        console.error("Firebase uutiset error:", error);
+      });
+    </script>
+</body>
+</html>
