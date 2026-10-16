@@ -18,7 +18,7 @@
     <meta name="apple-mobile-web-app-title" content="HSL Lippu">
     <link rel="apple-touch-icon" sizes="180x180" href="/images/icon-180.png">
     <link rel="apple-touch-icon" sizes="152x152" href="/images/icon-180.png">
-    <link rel="apple-touch-icon" sizes="120x120" href="/images/icon-180.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="/images/icon-120.png">
 
     <link rel="icon" type="image/png" sizes="64x64" href="/images/favicon-64.png">
     <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png">
@@ -1503,6 +1503,29 @@
                 </button>
             </section>
 
+            <!-- Koti-valikon nimen mukautus (Customointi-paneeli) -->
+            <section class="section-card">
+                <div class="section-head">
+                    <h2 class="section-title">Koti-valikon nimi</h2>
+                    <span id="userNameStatus" class="color-status status-updated">Tallennettu</span>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <span style="font-size: 12px; color: var(--text-dim);">Muokkaa Koti-näkymässä tervehdyksen alla näkyvää nimeä (oletus: Onni):</span>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <input 
+                            type="text" 
+                            id="kotiNameInput" 
+                            placeholder="Onni" 
+                            maxlength="30"
+                            style="flex: 1; height: 42px; background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border-glass); border-radius: var(--radius-btn); color: #fff; font-family: inherit; font-size: 14px; font-weight: 700; padding: 0 14px; outline: none; transition: border-color 0.2s;"
+                        >
+                        <button type="button" id="saveKotiNameBtn" class="action-row-btn" style="height: 42px; padding: 0 18px; background: linear-gradient(135deg, var(--accent) 0%, #005f9e 100%); color: #fff; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: var(--radius-btn); font-weight: 800; cursor: pointer; white-space: nowrap; box-shadow: 0 4px 14px var(--accent-glow);">
+                            Tallenna
+                        </button>
+                    </div>
+                </div>
+            </section>
+
             <!-- Bottom Actions -->
             <div class="bottom-actions">
                 <a class="action-row-btn qr" href="qr.html">
@@ -1517,7 +1540,7 @@
                 <a class="action-row-btn admin" href="admin.html">
                     <svg style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="3"/>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
                     </svg>
                     <span>Hallinta</span>
                 </a>
@@ -1532,7 +1555,7 @@
     </div>
 
     <!-- Hidden elements for legacy/direct links -->
-    <a class="lippusi-link" href="/ticket" style="display: none;"></a>
+    <a class="lippusi-link" href="ticket.html" style="display: none;"></a>
 
     <!-- Sticky Bottom Dock -->
     <div class="bottom-bar" id="mainBottomDock">
@@ -1852,7 +1875,7 @@
           <div class="ilmoitus-card" data-id="${item.id}">
             <div class="ilmoitus-icon-wrap" aria-label="Tiedote">
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
+                <circle cx="12" r="10"></circle>
                 <line x1="12" y1="16" x2="12" y2="12"></line>
                 <line x1="12" y1="8" x2="12.01" y2="8"></line>
               </svg>
@@ -1942,6 +1965,39 @@
       const tcDot = document.getElementById("tcDot");
       const tcHex = document.getElementById("tcHex");
       const tcStatus = document.getElementById("tcStatus");
+
+      // Koti-valikon nimen mukautus
+      const kotiNameInput = document.getElementById("kotiNameInput");
+      const saveKotiNameBtn = document.getElementById("saveKotiNameBtn");
+      const userNameStatus = document.getElementById("userNameStatus");
+
+      const savedKotiName = localStorage.getItem("kotiUsername") || "Onni";
+      if (kotiNameInput) {
+        kotiNameInput.value = savedKotiName;
+      }
+
+      function saveKotiName(showToast = false) {
+        if (!kotiNameInput) return;
+        const val = kotiNameInput.value.trim() || "Onni";
+        localStorage.setItem("kotiUsername", val);
+        if (userNameStatus) {
+          userNameStatus.textContent = showToast ? "Tallennettu ✓" : "Tallennettu";
+          userNameStatus.className = "color-status status-updated";
+          if (showToast) {
+            setTimeout(() => {
+              if (userNameStatus) userNameStatus.textContent = "Tallennettu";
+            }, 1200);
+          }
+        }
+      }
+
+      if (kotiNameInput) {
+        kotiNameInput.addEventListener("input", () => saveKotiName(false));
+        kotiNameInput.addEventListener("change", () => saveKotiName(true));
+      }
+      if (saveKotiNameBtn) {
+        saveKotiNameBtn.addEventListener("click", () => saveKotiName(true));
+      }
 
       function getChangeTime() {
         const change = new Date();
@@ -2252,6 +2308,10 @@
       });
 
       function openTickets() {
+        if (kotiNameInput) {
+          localStorage.setItem("kotiUsername", kotiNameInput.value.trim() || "Onni");
+        }
+
         const now = new Date();
         const purchaseTime = String(now.getHours()).padStart(2, "0") + String(now.getMinutes()).padStart(2, "0");
 
