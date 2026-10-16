@@ -135,6 +135,7 @@
             width: 22px;
             height: 22px;
             display: block;
+            transform: scaleX(-1);
         }
         .caret-right {
             width: 18px;
@@ -361,7 +362,7 @@
       <!-- Header -->
       <div class="oh-header">
         <button type="button" class="oh-back-btn" id="closeHistoryBtn" aria-label="Takaisin">
-          <img src="images/caret.svg" class="caret-back" alt="Takaisin">
+          <img src="images/caret.svg" class="caret-back" alt="Takaisin" style="transform: scaleX(-1);">
         </button>
         <h1 class="oh-header-title">Ostohistoria</h1>
         <div class="oh-header-spacer"></div>
@@ -439,8 +440,12 @@
       function ensureTicketQRData(ticket) {
         if (!ticket.purchaseTime) {
           const now = new Date();
-          const hours = String(now.getHours()).padStart(2, "0");
-          const minutes = String(now.getMinutes()).padStart(2, "0");
+          const isSeason = ticket.type === "season";
+          const pDate = isSeason
+            ? new Date(now.getTime() - (15 * 24 * 60 * 60 * 1000 + 3 * 60 * 60 * 1000))
+            : new Date(now.getTime() - (10 * 60 * 1000));
+          const hours = String(pDate.getHours()).padStart(2, "0");
+          const minutes = String(pDate.getMinutes()).padStart(2, "0");
           ticket.purchaseTime = hours + minutes;
         }
         if (!ticket.qrRandom1) {
@@ -673,26 +678,61 @@
           history = [];
         }
 
+        // Deduplikoidaan mahdolliset aiemmat duplikaatit
+        const seen = new Set();
+        history = history.filter(item => {
+          const key = item.id || item.name;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+
         const now = new Date();
-        const d = String(now.getDate()).padStart(2, "0");
-        const m = String(now.getMonth() + 1).padStart(2, "0");
-        const y = now.getFullYear();
-        const currentMonthName = MONTH_NAMES[now.getMonth()];
-        const timeStr = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-
         let updated = false;
-        tickets.forEach((t) => {
-          const uniqueId = `ticket-${t.qrRandom1 || ""}-${t.qrRandom2 || ""}-${t.zone}`;
-          const exists = history.some(item => item.id === uniqueId);
-          if (!exists) {
-            const isSeason = t.type === "season";
-            const typeText = isSeason ? "Kausilippu 30 vrk" : "Kertalippu";
-            const price = isSeason ? "70.60 €" : (ZONE_PRICES[t.zone] ? ZONE_PRICES[t.zone] + " €" : "3.10 €");
 
+        tickets.forEach((t) => {
+          const isSeason = t.type === "season";
+          const typeText = isSeason ? "Kausilippu 30 vrk" : "Kertalippu";
+          const uniqueId = `ticket-${t.type}-${t.zone}`;
+          const ticketName = `${typeText} – ${t.zone}`;
+
+          // Ostoaika nykyhetkestä taaksepäin:
+          // Kausilippu: 15 päivää ja 3 tuntia
+          // Kertalippu: 10 minuuttia
+          const purchaseDate = isSeason
+            ? new Date(now.getTime() - (15 * 24 * 60 * 60 * 1000 + 3 * 60 * 60 * 1000))
+            : new Date(now.getTime() - (10 * 60 * 1000));
+
+          const d = String(purchaseDate.getDate()).padStart(2, "0");
+          const m = String(purchaseDate.getMonth() + 1).padStart(2, "0");
+          const y = purchaseDate.getFullYear();
+          const currentMonthName = MONTH_NAMES[purchaseDate.getMonth()];
+          const timeStr = String(purchaseDate.getHours()).padStart(2, "0") + ":" + String(purchaseDate.getMinutes()).padStart(2, "0");
+          const dateStr = `${d}.${m}.${y} klo ${timeStr}`;
+
+          const price = isSeason ? "70.60 €" : (ZONE_PRICES[t.zone] ? ZONE_PRICES[t.zone] + " €" : "3.10 €");
+
+          const existingIdx = history.findIndex(item =>
+            item.id === uniqueId ||
+            item.name === ticketName ||
+            (item.id && item.id.startsWith("ticket-") && item.name && item.name.includes(t.zone))
+          );
+
+          if (existingIdx !== -1) {
+            // Päivitetään olemassa oleva, ÄLÄ DUPLIKOI!
+            history[existingIdx].id = uniqueId;
+            history[existingIdx].name = ticketName;
+            history[existingIdx].dateStr = dateStr;
+            history[existingIdx].month = currentMonthName;
+            history[existingIdx].year = y;
+            history[existingIdx].price = price;
+            updated = true;
+          } else {
+            // Lisätään vain kerran
             history.unshift({
               id: uniqueId,
-              name: `${typeText} – ${t.zone}`,
-              dateStr: `${d}.${m}.${y} klo ${timeStr}`,
+              name: ticketName,
+              dateStr: dateStr,
               month: currentMonthName,
               year: y,
               price: price,
