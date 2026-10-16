@@ -421,6 +421,71 @@
             border-color: rgba(248, 113, 113, 0.3);
         }
 
+        /* Active Announcements List styles */
+        .active-announcements-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .announcement-item {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-glass);
+            border-left: 3px solid #38bdf8;
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .announcement-item-content {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .announcement-item-text {
+            font-size: 13px;
+            font-weight: 600;
+            color: #f1f5f9;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+        .announcement-item-meta {
+            font-size: 10px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .announcement-delete-btn {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #f87171;
+            border-radius: 10px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .announcement-delete-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+            border-color: rgba(239, 68, 68, 0.6);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+        .announcement-delete-btn:active {
+            transform: scale(0.96);
+        }
+
         /* SVG icon helper */
         .icon {
             width: 15px;
@@ -517,16 +582,27 @@
                         <span>Tiedotteet</span>
                     </h2>
                 </div>
-                <p>Kirjoita reaaliaikainen tiedote, joka näkyy välittömästi kaikille käyttäjille etusivulla.</p>
+                <p>Kirjoita reaaliaikainen tiedote, joka näkyy välittömästi ilmoitusikkunana sovelluksen yläosassa kaikille käyttäjille.</p>
                 <textarea id="announcementText" class="announcement-input" placeholder="Kirjoita uusi tiedote tähän..."></textarea>
                 <button type="button" id="saveAnnouncementBtn" class="action-btn blue">
                     <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                         <line x1="22" y1="2" x2="11" y2="13"/>
                         <polygon points="22 2 15 22 11 13 2 9 22 2"/>
                     </svg>
-                    <span>Lähetä tiedote</span>
+                    <span>Lisää tiedote</span>
                 </button>
                 <div class="status-msg" id="announcementStatus"></div>
+
+                <!-- Active Announcements List & Management -->
+                <div style="margin-top: 10px; border-top: 1px solid var(--border-glass); padding-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <span style="font-size: 13px; font-weight: 800; color: #fff;">Aktiiviset tiedotteet</span>
+                        <span id="announcementCountBadge" style="font-size: 11px; font-weight: 700; color: #38bdf8; background: rgba(0, 122, 201, 0.2); border: 1px solid rgba(56, 189, 248, 0.3); padding: 2px 8px; border-radius: 10px;">0 kpl</span>
+                    </div>
+                    <div id="activeAnnouncementsList" class="active-announcements-list">
+                        <div style="font-size: 12px; color: var(--text-muted); font-style: italic; padding: 6px 0;">Ladataan tiedotteita...</div>
+                    </div>
+                </div>
             </section>
 
             <!-- Logout Section -->
@@ -544,7 +620,7 @@
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
       import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-      import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+      import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
       const firebaseConfig = {
         apiKey: "AIzaSyDo6e52Zb6y2ca3vVAW8JVgpKEJGtPE2n8",
@@ -560,12 +636,27 @@
       const auth = getAuth(app);
       const db = getDatabase(app);
 
+      // Dedicated Firebase path for multiple announcements
+      const ilmoituksetRef = ref(db, 'ilmoitukset');
+
       const loginSection = document.getElementById("loginSection");
       const adminPanel = document.getElementById("adminPanel");
       const loginError = document.getElementById("loginError");
       const loginBtn = document.getElementById("loginBtn");
       const userEmail = document.getElementById("userEmail");
       const announcementStatus = document.getElementById("announcementStatus");
+      const activeAnnouncementsList = document.getElementById("activeAnnouncementsList");
+      const announcementCountBadge = document.getElementById("announcementCountBadge");
+
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
 
       function showStatus(el, msg, type) {
         el.textContent = msg;
@@ -618,6 +709,7 @@
         }
       });
 
+      // Add new announcement to dedicated 'ilmoitukset' node
       document.getElementById("saveAnnouncementBtn").addEventListener("click", async () => {
         const text = document.getElementById("announcementText").value.trim();
         if (!text) {
@@ -626,15 +718,78 @@
         }
         try {
           const timestamp = Date.now();
-          await set(ref(db, 'tiedotteet/' + timestamp), {
+          const d = new Date();
+          const timeStr = d.toLocaleTimeString('fi-FI', { hour: '2-digit', minute: '2-digit' });
+          const dateStr = d.toLocaleDateString('fi-FI');
+
+          await set(ref(db, 'ilmoitukset/' + timestamp), {
+            id: String(timestamp),
             viesti: text,
             timestamp: timestamp,
+            aikaleima: `${dateStr} klo ${timeStr}`,
             admin: auth.currentUser?.email || "admin"
           });
-          showStatus(announcementStatus, "Tiedote lähetetty onnistuneesti!", "success");
+
+          showStatus(announcementStatus, "Tiedote lisätty onnistuneesti!", "success");
           document.getElementById("announcementText").value = "";
         } catch (error) {
           showStatus(announcementStatus, "Virhe lähetyksessä: " + error.message, "error");
+        }
+      });
+
+      // Realtime listener for active announcements list in admin panel
+      onValue(ilmoituksetRef, (snapshot) => {
+        const data = snapshot.val();
+        if (!data || Object.keys(data).length === 0) {
+          announcementCountBadge.textContent = "0 kpl";
+          activeAnnouncementsList.innerHTML = `<div style="font-size: 12px; color: var(--text-muted); font-style: italic; padding: 6px 0;">Ei aktiivisia tiedotteita.</div>`;
+          return;
+        }
+
+        const items = Object.entries(data)
+          .map(([key, val]) => ({ id: key, ...val }))
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+        announcementCountBadge.textContent = `${items.length} kpl`;
+
+        activeAnnouncementsList.innerHTML = items.map((item) => {
+          return `
+            <div class="announcement-item" data-id="${item.id}">
+              <div class="announcement-item-content">
+                <div class="announcement-item-text">${escapeHtml(item.viesti || '')}</div>
+                <div class="announcement-item-meta">
+                  <span>${item.aikaleima || new Date(Number(item.timestamp) || Date.now()).toLocaleDateString('fi-FI')}</span>
+                  ${item.admin ? `<span>• ${escapeHtml(item.admin)}</span>` : ''}
+                </div>
+              </div>
+              <button type="button" class="announcement-delete-btn" data-id="${item.id}" title="Poista tiedote">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
+                <span>Poista</span>
+              </button>
+            </div>
+          `;
+        }).join('');
+      });
+
+      // Delete announcement from Firebase
+      activeAnnouncementsList.addEventListener("click", async (e) => {
+        const delBtn = e.target.closest(".announcement-delete-btn");
+        if (!delBtn) return;
+        const id = delBtn.dataset.id;
+        if (!id) return;
+
+        delBtn.disabled = true;
+        delBtn.style.opacity = "0.5";
+
+        try {
+          await remove(ref(db, 'ilmoitukset/' + id));
+          showStatus(announcementStatus, "Tiedote poistettu!", "success");
+        } catch (error) {
+          showStatus(announcementStatus, "Virhe poistossa: " + error.message, "error");
+          delBtn.disabled = false;
+          delBtn.style.opacity = "1";
         }
       });
 
