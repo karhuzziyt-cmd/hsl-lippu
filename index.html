@@ -92,7 +92,387 @@
             opacity: 0.6;
         }
 
-        /* App Container Wrapper */
+        /* Generic Helper */
+        .hidden {
+            display: none !important;
+        }
+        .icon {
+            width: 16px;
+            height: 16px;
+            stroke-width: 2.2;
+            flex-shrink: 0;
+        }
+
+        /* ========================================================
+           SETUP & ONBOARDING WIZARD STYLES
+           ======================================================== */
+        #setupWizard {
+            width: 100%;
+            max-width: 460px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 100;
+            padding: 24px 18px;
+            justify-content: center;
+            animation: fadeIn 0.4s ease;
+        }
+
+        /* Intro Screen with Welcome Animation */
+        .welcome-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 20px 0;
+            animation: welcomeEntrance 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .welcome-badge {
+            width: 76px;
+            height: 76px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, var(--accent) 0%, #004d80 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 36px;
+            font-weight: 900;
+            margin-bottom: 22px;
+            box-shadow: 0 12px 36px var(--accent-glow), 0 0 0 1px rgba(255, 255, 255, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+        .welcome-badge::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%);
+            animation: shineSweep 2.5s infinite;
+        }
+        .welcome-title {
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            color: #fff;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+        .welcome-title-accent {
+            color: #38bdf8;
+            display: block;
+            font-size: 26px;
+            background: linear-gradient(90deg, #38bdf8 0%, #60a5fa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .welcome-desc {
+            font-size: 14px;
+            color: var(--text-dim);
+            line-height: 1.55;
+            max-width: 320px;
+            margin-bottom: 30px;
+        }
+
+        /* Step Container */
+        .step-view {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            animation: stepSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .step-view.active {
+            display: flex;
+        }
+
+        /* Progress Header */
+        .wizard-progress-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .progress-track {
+            flex: 1;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 4px;
+            margin: 0 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 20%;
+            background: linear-gradient(90deg, var(--accent) 0%, #38bdf8 100%);
+            border-radius: 4px;
+            transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+        .progress-step-text {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Step Card */
+        .wizard-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-card);
+            padding: 22px;
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .wizard-step-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #38bdf8;
+            background: rgba(0, 122, 201, 0.15);
+            padding: 4px 10px;
+            border-radius: 20px;
+            align-self: flex-start;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+        }
+        .wizard-question {
+            font-size: 19px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.02em;
+            line-height: 1.25;
+        }
+        .wizard-subtitle {
+            font-size: 13px;
+            color: var(--text-dim);
+            line-height: 1.5;
+            margin-top: -8px;
+        }
+
+        /* Option Buttons Grid */
+        .wizard-options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .wizard-option-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            border-radius: var(--radius-btn);
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--border-glass);
+            color: #fff;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            text-align: left;
+        }
+        .wizard-option-btn:hover {
+            border-color: rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .wizard-option-btn.selected {
+            background: rgba(0, 122, 201, 0.15);
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+        .opt-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #fff;
+            display: block;
+        }
+        .opt-desc {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 2px;
+            display: block;
+        }
+        .opt-indicator {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+        .wizard-option-btn.selected .opt-indicator {
+            border-color: var(--accent);
+            background: var(--accent);
+        }
+        .wizard-option-btn.selected .opt-indicator::after {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #fff;
+        }
+
+        /* Zones Grid */
+        .wizard-zones-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            max-height: 260px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .zone-opt-btn {
+            padding: 12px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--border-glass);
+            color: #fff;
+            font-family: inherit;
+            cursor: pointer;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 800;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .zone-opt-btn:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        .zone-opt-btn.selected {
+            background: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 4px 16px var(--accent-glow);
+            color: #fff;
+        }
+
+        /* QR Upload in Wizard */
+        .wizard-qr-upload {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .wizard-drop-zone {
+            border: 1.5px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 22px 16px;
+            text-align: center;
+            cursor: pointer;
+            background: rgba(0, 0, 0, 0.25);
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .wizard-drop-zone:hover {
+            border-color: var(--accent);
+            background: rgba(0, 122, 201, 0.08);
+        }
+        .wizard-qr-preview-box {
+            display: none;
+            align-items: center;
+            gap: 14px;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 14px;
+            border: 1px solid var(--border-glass);
+        }
+        .wizard-qr-preview-box.show {
+            display: flex;
+        }
+        .wizard-qr-preview-img {
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+            background: #fff;
+            border-radius: 10px;
+            padding: 4px;
+        }
+
+        /* Wizard Navigation Buttons */
+        .wizard-nav-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 4px;
+        }
+        .w-btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: var(--radius-btn);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .w-btn:active {
+            transform: scale(0.97);
+        }
+        .w-btn-back {
+            background: rgba(255, 255, 255, 0.07);
+            color: #cbd5e1;
+            border: 1px solid var(--border-glass);
+            flex: 0.45;
+        }
+        .w-btn-back:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+        .w-btn-next {
+            background: linear-gradient(135deg, var(--accent) 0%, #005f9e 100%);
+            color: #fff;
+            box-shadow: 0 4px 20px var(--accent-glow);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .w-btn-next:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px var(--accent-glow);
+        }
+
+        /* Animations */
+        @keyframes welcomeEntrance {
+            0% { opacity: 0; transform: scale(0.9) translateY(18px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes stepSlide {
+            0% { opacity: 0; transform: translateY(14px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes shineSweep {
+            0% { transform: translate(-100%, -100%) rotate(45deg); }
+            100% { transform: translate(100%, 100%) rotate(45deg); }
+        }
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        /* ========================================================
+           MAIN APPLICATION SHELL STYLES
+           ======================================================== */
         .app-container {
             width: 100%;
             max-width: 460px;
@@ -102,9 +482,10 @@
             position: relative;
             z-index: 1;
             padding-bottom: 105px;
+            animation: fadeIn 0.4s ease;
         }
 
-        /* ============ HEADER ============ */
+        /* Header */
         header {
             position: sticky;
             top: 0;
@@ -159,7 +540,6 @@
             letter-spacing: 0.06em;
         }
 
-        /* Platform Switch Pill */
         .platform-switch {
             display: flex;
             align-items: center;
@@ -179,9 +559,6 @@
             color: var(--text-muted);
             cursor: pointer;
             transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            gap: 4px;
         }
         .platform-btn.active {
             background: rgba(255, 255, 255, 0.15);
@@ -189,7 +566,7 @@
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
         }
 
-        /* ============ MAIN CONTENT ============ */
+        /* Main Content */
         main.scroll-area {
             flex: 1;
             padding: 16px;
@@ -198,7 +575,7 @@
             gap: 16px;
         }
 
-        /* ============ INSTALL PWA HERO CARD ============ */
+        /* Install Hero Banner */
         .install-hero-card {
             background: linear-gradient(135deg, rgba(20, 30, 52, 0.85) 0%, rgba(12, 17, 30, 0.95) 100%);
             border: 1px solid rgba(255, 255, 255, 0.12);
@@ -208,7 +585,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 14px;
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
             position: relative;
             overflow: hidden;
         }
@@ -231,14 +608,10 @@
             font-size: 15px;
             font-weight: 800;
             color: #fff;
-            display: flex;
-            align-items: center;
-            gap: 6px;
         }
         .install-hero-desc {
             font-size: 12px;
             color: var(--text-dim);
-            line-height: 1.35;
         }
         .action-row-btn.install {
             padding: 11px 18px;
@@ -252,19 +625,13 @@
             box-shadow: 0 4px 18px var(--accent-glow);
             white-space: nowrap;
             transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-            display: flex;
-            align-items: center;
-            gap: 6px;
         }
         .action-row-btn.install:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 22px var(--accent-glow);
         }
-        .action-row-btn.install:active {
-            transform: scale(0.96);
-        }
 
-        /* ============ TOP WIDGET GRID ============ */
+        /* Top Grid Widgets */
         .top-grid {
             display: grid;
             grid-template-columns: 1.15fr 0.85fr;
@@ -281,15 +648,8 @@
             flex-direction: column;
             justify-content: space-between;
             min-height: 104px;
-            position: relative;
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-            transition: border-color 0.2s;
         }
-        .widget-box:hover {
-            border-color: rgba(255, 255, 255, 0.16);
-        }
-
-        /* Today's Color Widget */
         .today-color-card {
             display: flex;
             flex-direction: row;
@@ -356,7 +716,6 @@
             border: 1px solid rgba(56, 189, 248, 0.35);
         }
 
-        /* Announcement Widget */
         .announcement-card {
             display: flex;
             flex-direction: column;
@@ -383,7 +742,7 @@
             font-style: italic;
         }
 
-        /* ============ SECTION CARDS ============ */
+        /* Section Cards */
         .section-card {
             background: var(--bg-card);
             border: 1px solid var(--border-glass);
@@ -406,9 +765,6 @@
             font-weight: 800;
             letter-spacing: -0.01em;
             color: #fff;
-            display: flex;
-            align-items: center;
-            gap: 8px;
         }
         .color-status {
             font-size: 10px;
@@ -429,7 +785,6 @@
             border: 1px solid rgba(56, 189, 248, 0.35);
         }
 
-        /* Color Mode Segmented Control */
         .color-mode-toggle {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -450,10 +805,6 @@
             color: var(--text-dim);
             background: transparent;
             transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
         }
         .mode-btn.active-auto {
             background: linear-gradient(135deg, #10b981 0%, #059669 100%);
@@ -466,7 +817,6 @@
             box-shadow: 0 4px 14px var(--accent-glow);
         }
 
-        /* Color Swatches Grid */
         .color-options {
             display: grid;
             grid-template-columns: repeat(9, 1fr);
@@ -502,7 +852,7 @@
             filter: none;
         }
 
-        /* ============ TICKET CARDS ============ */
+        /* Tickets List */
         .ticket-list {
             display: flex;
             flex-direction: column;
@@ -517,10 +867,6 @@
             flex-direction: column;
             gap: 12px;
             position: relative;
-            transition: border-color 0.2s ease;
-        }
-        .ticket-card:hover {
-            border-color: rgba(255, 255, 255, 0.16);
         }
         .ticket-row-top {
             display: flex;
@@ -562,20 +908,13 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.15s ease;
         }
-        .remove-btn:hover {
-            background: #ef4444;
-            color: #fff;
-        }
-
         .ticket-row-bottom {
             display: grid;
             grid-template-columns: 1.1fr 1fr 0.9fr;
             gap: 8px;
         }
 
-        /* Age Segmented Control */
         .age-toggle {
             display: flex;
             background: rgba(255, 255, 255, 0.04);
@@ -593,16 +932,13 @@
             color: var(--text-muted);
             border-radius: 9px;
             cursor: pointer;
-            transition: all 0.15s ease;
             text-align: center;
         }
         .age-btn.active {
             background: rgba(255, 255, 255, 0.16);
             color: #fff;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
         }
 
-        /* Select Elements */
         .select-wrapper {
             position: relative;
         }
@@ -616,16 +952,14 @@
             font-family: inherit;
             font-size: 12px;
             font-weight: 700;
-            padding: 0 26px 0 10px;
+            padding: 0 24px 0 10px;
             appearance: none;
             -webkit-appearance: none;
             cursor: pointer;
-            transition: border-color 0.15s ease;
         }
         .type-select:focus, .zone-select:focus {
             outline: none;
             border-color: var(--accent);
-            box-shadow: 0 0 0 2px var(--accent-glow);
         }
         .type-select option, .zone-select option {
             background: #0f172a;
@@ -641,7 +975,6 @@
             color: var(--text-muted);
         }
 
-        /* Add Ticket Button */
         .add-ticket-btn {
             width: 100%;
             padding: 14px;
@@ -663,10 +996,9 @@
             background: rgba(255, 255, 255, 0.08);
             border-color: rgba(255, 255, 255, 0.35);
             color: #fff;
-            transform: translateY(-1px);
         }
 
-        /* ============ QUICK ACTIONS ============ */
+        /* Quick Actions */
         .bottom-actions {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -684,7 +1016,6 @@
             cursor: pointer;
             font-family: inherit;
             text-align: center;
-            box-sizing: border-box;
             text-decoration: none;
             border: 1px solid var(--border-glass);
             transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -697,16 +1028,9 @@
             border-color: rgba(59, 130, 246, 0.3);
             color: #60a5fa;
         }
-        .action-row-btn.qr:hover {
-            background: rgba(30, 58, 138, 0.85);
-            border-color: rgba(59, 130, 246, 0.5);
-        }
         .action-row-btn.admin {
             background: rgba(255, 255, 255, 0.05);
             color: #e2e8f0;
-        }
-        .action-row-btn.admin:hover {
-            background: rgba(255, 255, 255, 0.1);
         }
         .action-row-btn.reset {
             grid-column: span 2;
@@ -716,12 +1040,8 @@
             padding: 12px;
             font-size: 13px;
         }
-        .action-row-btn.reset:hover {
-            background: rgba(65, 18, 24, 0.8);
-            border-color: rgba(239, 68, 68, 0.45);
-        }
 
-        /* ============ FLOATING BOTTOM DOCK ============ */
+        /* Floating Bottom Dock */
         .bottom-bar {
             position: fixed;
             bottom: 0;
@@ -767,7 +1087,7 @@
             transform: scale(0.97);
         }
 
-        /* ============ MODALS ============ */
+        /* Modals */
         #platformOverlay, #resetModal, #iosInstallModal {
             position: fixed;
             inset: 0;
@@ -779,7 +1099,6 @@
             align-items: center;
             justify-content: center;
             padding: 24px;
-            opacity: 1;
             transition: opacity 0.25s ease, visibility 0.25s ease;
         }
         #platformOverlay.hidden, #resetModal.hidden, #iosInstallModal.hidden {
@@ -797,8 +1116,6 @@
             text-align: center;
             color: #fff;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-            transform: scale(1);
-            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .modal-box h1, .modal-box h2 {
             font-size: 1.25rem;
@@ -825,7 +1142,6 @@
             font-size: 13px;
             cursor: pointer;
             font-family: inherit;
-            transition: all 0.15s ease;
         }
         .btn-cancel {
             background: rgba(255, 255, 255, 0.08);
@@ -851,59 +1167,203 @@
 </head>
 
 <body>
-    <!-- Ambient Background -->
+    <!-- Ambient Dynamic Mesh -->
     <div class="ambient-mesh">
         <div class="mesh-orb-1"></div>
         <div class="mesh-orb-2"></div>
     </div>
 
-    <!-- Platform Selector Overlay (Hidden by default to prevent blocking, accessible via header) -->
-    <div id="platformOverlay" class="hidden">
-        <div class="modal-box">
-            <h1> Valitse laitteesi</h1>
-            <p>Optimoidaan sovelluksen näkymä ja toiminnot laitteellesi sopivaksi.</p>
-            <button type="button" class="btn-android" data-platform="android"> Käytän Androidia</button>
-            <button type="button" class="btn-ios" data-platform="ios"> Käytän iOS:ää</button>
-        </div>
-    </div>
-
-    <!-- Reset Modal -->
-    <div id="resetModal" class="hidden">
-        <div class="modal-box">
-            <h2 style="color: #ef4444;"> Nollataanko tiedot?</h2>
-            <p>Tämä poistaa tallennetut liput, väriasetukset ja ostohistorian. Laitevalinta ja oma QR säilytetään.</p>
-            <div class="modal-actions">
-                <button type="button" class="btn-cancel" id="resetCancel">Peruuta</button>
-                <button type="button" class="btn-confirm" id="resetConfirm">Nollaa</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- iOS Install Guide Modal -->
-    <div id="iosInstallModal" class="hidden">
-        <div class="modal-box">
-            <h2 style="color: #38bdf8;">Asenna kotinäytölle</h2>
-            <p style="text-align: left;">
-                1. Paina Safari-selaimen alareunasta <strong>Jaa (Share)</strong> -painiketta ⎙ / ⎋<br><br>
-                2. Vieritä alaspäin ja valitse <strong>"Lisää Koti-valikkoon"</strong> (Add to Home Screen).<br><br>
-                3. Vahvista painamalla <strong>Lisää</strong>.
+    <!-- ========================================================
+         SETUP & ONBOARDING WIZARD DASHBOARD
+         ======================================================== -->
+    <div id="setupWizard" class="hidden">
+        <!-- Screen 0: Welcome Animation -->
+        <div class="welcome-view" id="welcomeScreen">
+            <div class="welcome-badge">LH</div>
+            <h1 class="welcome-title">
+                Tervetuloa Käyttämään
+                <span class="welcome-title-accent">LiputHSL</span>
+            </h1>
+            <p class="welcome-desc">
+                Määritetään oletusasetukset.
             </p>
-            <div class="modal-actions">
-                <button type="button" class="btn-confirm" id="closeIosInstallModal" style="background: var(--accent); width: 100%;">Selvä</button>
+            <button type="button" class="w-btn w-btn-next" id="startSetupBtn" style="width: 100%; max-width: 280px;">
+                <span>Aloita</span>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                    <path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Wizard Steps Container -->
+        <div id="wizardSteps" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="wizard-progress-bar">
+                <span class="progress-step-text" id="stepCounterText">Vaihe 1 / 5</span>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill" style="width: 20%;"></div>
+                </div>
+                <span class="progress-step-text" id="stepCategoryText">Matkustaja</span>
+            </div>
+
+            <!-- Step 1: Matkustajaryhmä -->
+            <div class="step-view active" id="step1">
+                <div class="wizard-card">
+                    <div class="wizard-step-badge">1. Asetus</div>
+                    <h2 class="wizard-question">Valitse oletusmatkustajaryhmä</h2>
+                    <p class="wizard-subtitle">Mille ryhmälle lippusi luodaan oletuksena?</p>
+
+                    <div class="wizard-options-list">
+                        <button type="button" class="wizard-option-btn selected" data-value="Adult" id="optAdult">
+                            <div>
+                                <span class="opt-title">Aikuinen</span>
+                                <span class="opt-desc">Täysi-ikäinen matkustaja (18+ vuotta)</span>
+                            </div>
+                            <div class="opt-indicator"></div>
+                        </button>
+                        <button type="button" class="wizard-option-btn" data-value="Child" id="optChild">
+                            <div>
+                                <span class="opt-title">Lapsi</span>
+                                <span class="opt-desc">Lapset ja nuoret (1–17 vuotta)</span>
+                            </div>
+                            <div class="opt-indicator"></div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Lipputyyppi -->
+            <div class="step-view" id="step2">
+                <div class="wizard-card">
+                    <div class="wizard-step-badge">2. Asetus</div>
+                    <h2 class="wizard-question">Kertalippu vai kausilippu?</h2>
+                    <p class="wizard-subtitle">Valitse lipun oletustyyppi.</p>
+
+                    <div class="wizard-options-list">
+                        <button type="button" class="wizard-option-btn selected" data-value="single" id="optSingle">
+                            <div>
+                                <span class="opt-title">Kertalippu</span>
+                                <span class="opt-desc">Voimassa 80–110 minuuttia kerrallaan</span>
+                            </div>
+                            <div class="opt-indicator"></div>
+                        </button>
+                        <button type="button" class="wizard-option-btn" data-value="season" id="optSeason">
+                            <div>
+                                <span class="opt-title">Kausilippu</span>
+                                <span class="opt-desc">Jatkuva kausilippunäkymä matkoillesi</span>
+                            </div>
+                            <div class="opt-indicator"></div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Oletusvyöhyke -->
+            <div class="step-view" id="step3">
+                <div class="wizard-card">
+                    <div class="wizard-step-badge">3. Asetus</div>
+                    <h2 class="wizard-question">Valitse oletusvyöhyke</h2>
+                    <p class="wizard-subtitle">Alueet, joilla matkustat useimmiten. (näitä voi vaihtaa määrityksen jälkeen)</p>
+
+                    <div class="wizard-zones-grid" id="wizardZonesList">
+                        <button type="button" class="zone-opt-btn selected" data-zone="AB">AB</button>
+                        <button type="button" class="zone-opt-btn" data-zone="ABC">ABC</button>
+                        <button type="button" class="zone-opt-btn" data-zone="ABCD">ABCD</button>
+                        <button type="button" class="zone-opt-btn" data-zone="ABCDE">ABCDE</button>
+                        <button type="button" class="zone-opt-btn" data-zone="BC">BC</button>
+                        <button type="button" class="zone-opt-btn" data-zone="BCD">BCD</button>
+                        <button type="button" class="zone-opt-btn" data-zone="BCDE">BCDE</button>
+                        <button type="button" class="zone-opt-btn" data-zone="CD">CD</button>
+                        <button type="button" class="zone-opt-btn" data-zone="CDE">CDE</button>
+                        <button type="button" class="zone-opt-btn" data-zone="DE">DE</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4: Custom QR Upload -->
+            <div class="step-view" id="step4">
+                <div class="wizard-card">
+                    <div class="wizard-step-badge">4. Asetus</div>
+                    <h2 class="wizard-question">Oma QR-koodi (valinnainen)</h2>
+                    <p class="wizard-subtitle">Voit ladata oman QR-koodin lipullesi tai käyttää oletusta.</p>
+
+                    <div class="wizard-qr-upload">
+                        <div class="wizard-drop-zone" id="wizardDropZone">
+                            <svg style="width: 26px; height: 26px; color: #38bdf8;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span style="font-size: 13px; font-weight: 700; color: #fff;">Lataa oma QR-kuva</span>
+                            <span style="font-size: 11px; color: var(--text-muted);">tai jatka oletuksella (qr.png)</span>
+                        </div>
+                        <input type="file" id="wizardFileInput" accept="image/*" hidden>
+
+                        <div class="wizard-qr-preview-box" id="wizardQrPreviewBox">
+                            <img class="wizard-qr-preview-img" id="wizardPreviewImg" alt="QR esikatselu">
+                            <div style="flex: 1; min-width: 0;">
+                                <span style="font-size: 13px; font-weight: 800; color: #fff; display: block;" id="wizardQrName">Oma QR</span>
+                                <span style="font-size: 11px; color: #34d399; font-weight: 700;">Kuva valittu käyttöön</span>
+                            </div>
+                            <button type="button" id="wizardClearQrBtn" style="background: transparent; border: none; color: #ef4444; font-weight: 800; cursor: pointer; padding: 4px;">Poista</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 5: Asennustapa (PWA vs Browser) -->
+            <div class="step-view" id="step5">
+                <div class="wizard-card">
+                    <div class="wizard-step-badge">5. Viimeistely</div>
+                    <h2 class="wizard-question">Asennetaanko LiputHSL APP?</h2>
+                    <p class="wizard-subtitle">Valitse asennus kotinäytölle tai selauskäyttö.</p>
+
+                    <div class="wizard-options-list">
+                        <button type="button" class="wizard-option-btn selected" data-install="pwa" id="optInstallPwa">
+                            <div>
+                                <span class="opt-title">Asenna sovelluksena</span>
+                                <span class="opt-desc">asenna sovellus kotinäytölle WebAppina</span>
+                            </div>
+                            <div class="opt-indicator"></div>
+                        </button>
+                        <button type="button" class="wizard-option-btn" data-install="browser" id="optInstallBrowser">
+                            <div>
+                                <span class="opt-title">Jatka selaimessa</span>
+                                <span class="opt-desc">Käytä suoraan selaimessa ilman asennusta</span>
+                            </div>
+                            <div class="opt-indicator"></div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wizard Navigation -->
+            <div class="wizard-nav-btns">
+                <button type="button" class="w-btn w-btn-back" id="wizardBackBtn">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Takaisin</span>
+                </button>
+                <button type="button" class="w-btn w-btn-next" id="wizardNextBtn">
+                    <span id="wizardNextText">Viimeistele</span>
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M5 12h14M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
             </div>
         </div>
     </div>
 
-    <!-- App Container -->
-    <div class="app-container">
+    <!-- ========================================================
+         MAIN DASHBOARD VIEW (Shown after setup)
+         ======================================================== -->
+    <div class="app-container" id="mainDashboard">
         <!-- Header -->
         <header>
             <nav>
                 <div class="nav-brand">
-                    <div class="brand-badge">H</div>
+                    <div class="brand-badge">LH</div>
                     <div class="brand-info">
-                        <span class="brand-name">LiputHSL</span>
-                        <span class="brand-sub">HSL Feikkilippu</span>
+                        <span class="brand-name">HSL Lippu</span>
+                        <span class="brand-sub">Simulaattori lippu</span>
                     </div>
                 </div>
 
@@ -920,8 +1380,8 @@
             <!-- Install HSL Hero Banner -->
             <div class="install-hero-card">
                 <div class="install-hero-text">
-                    <span class="install-hero-title"> Install HSL</span>
-                    <span class="install-hero-desc">Asenna fullscreenina kotinäytölle (for android users)</span>
+                    <span class="install-hero-title">Install HSL</span>
+                    <span class="install-hero-desc">Asenna Fullscreen Appina kotinäytölle</span>
                 </div>
                 <button type="button" id="installPwaBtn" class="action-row-btn install">
                     <span id="installBtnText">Asenna</span>
@@ -946,7 +1406,9 @@
 
                 <div class="widget-box announcement-card empty" id="announcementCard">
                     <div class="ac-top">
-                        <span></span>
+                        <svg style="width: 13px; height: 13px; color: #38bdf8;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/>
+                        </svg>
                         <span class="widget-label">Tiedote</span>
                     </div>
                     <div class="ac-text" id="acText">Ei tiedotteita</div>
@@ -956,13 +1418,13 @@
             <!-- Color Configuration Card -->
             <section class="section-card">
                 <div class="section-head">
-                    <h2 class="section-title"> Lipun väri</h2>
+                    <h2 class="section-title">Lipun väri</h2>
                     <span id="colorStatus" class="color-status status-updated">AUTO</span>
                 </div>
 
                 <div class="color-mode-toggle">
-                    <button type="button" id="autoColorBtn" class="mode-btn active-auto"> Autoväri</button>
-                    <button type="button" id="manualColorBtn" class="mode-btn"> Manuaali</button>
+                    <button type="button" id="autoColorBtn" class="mode-btn active-auto">Autoväri</button>
+                    <button type="button" id="manualColorBtn" class="mode-btn">Manuaali</button>
                 </div>
 
                 <div class="color-options" id="colorOptions">
@@ -981,7 +1443,7 @@
             <!-- Tickets Configuration Card -->
             <section class="section-card">
                 <div class="section-head">
-                    <h2 class="section-title"> Matkaliput</h2>
+                    <h2 class="section-title">Matkaliput</h2>
                 </div>
 
                 <div class="ticket-list" id="ticketList"></div>
@@ -994,33 +1456,84 @@
             <!-- Bottom Actions -->
             <div class="bottom-actions">
                 <a class="action-row-btn qr" href="qr.html">
-                    <span></span> QR-työkalu
+                    <svg style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"/>
+                        <rect x="14" y="3" width="7" height="7"/>
+                        <rect x="14" y="14" width="7" height="7"/>
+                        <rect x="3" y="14" width="7" height="7"/>
+                    </svg>
+                    <span>QR-työkalu</span>
                 </a>
                 <a class="action-row-btn admin" href="admin.html">
-                    <span></span> Hallinta
+                    <svg style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    <span>Hallinta</span>
                 </a>
                 <button type="button" id="resetStorageBtn" class="action-row-btn reset">
-                    <span></span> Reset the app
+                    <svg style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                    <span>Reset the app</span>
                 </button>
             </div>
         </main>
     </div>
 
-    <!-- Hidden lippusi link for programmatic access -->
+    <!-- Hidden elements for legacy/direct links -->
     <a class="lippusi-link" href="/ticket" style="display: none;"></a>
 
     <!-- Sticky Bottom Dock -->
-    <div class="bottom-bar">
+    <div class="bottom-bar" id="mainBottomDock">
         <div class="dock-container">
             <button type="button" class="buy-btn" id="buyBtn">
-                <span></span>
+                <svg style="width: 18px; height: 18px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <rect x="2" y="6" width="20" height="12" rx="2"/>
+                    <path d="M6 12h.01M18 12h.01M10 12h4"/>
+                </svg>
                 <span>Avaa lippusi</span>
             </button>
         </div>
     </div>
 
+    <!-- Modals -->
+    <div id="platformOverlay" class="hidden">
+        <div class="modal-box">
+            <h1>Valitse laitteesi</h1>
+            <p>Optimoidaan sovelluksen näkymä ja toiminnot laitteellesi sopivaksi.</p>
+            <button type="button" class="btn-android" data-platform="android">Käytän Androidia</button>
+            <button type="button" class="btn-ios" data-platform="ios">Käytän iOS:ää</button>
+        </div>
+    </div>
+
+    <div id="resetModal" class="hidden">
+        <div class="modal-box">
+            <h2 style="color: #ef4444;">Nollataanko tiedot?</h2>
+            <p>Tämä poistaa tallennetut liput, asetukset ja palauttaa setuppiin.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" id="resetCancel">Peruuta</button>
+                <button type="button" class="btn-confirm" id="resetConfirm">Nollaa</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="iosInstallModal" class="hidden">
+        <div class="modal-box">
+            <h2 style="color: #38bdf8;">Asenna kotinäytölle</h2>
+            <p style="text-align: left;">
+                1. Paina Safari-selaimen alareunasta <strong>Jaa (Share)</strong> -painiketta.<br><br>
+                2. Vieritä alaspäin ja valitse <strong>"Lisää Koti-valikkoon"</strong> (Add to Home Screen).<br><br>
+                3. Vahvista painamalla <strong>Lisää</strong>.
+            </p>
+            <div class="modal-actions">
+                <button type="button" class="btn-confirm" id="closeIosInstallModal" style="background: var(--accent); width: 100%;">Selvä</button>
+            </div>
+        </div>
+    </div>
+
     <script>
-      // Clear any outdated service worker caches immediately
+      // Clear outdated service worker caches
       if ("caches" in window) {
         caches.keys().then((keys) => {
           keys.forEach((k) => {
@@ -1030,6 +1543,215 @@
       }
     </script>
 
+    <!-- SETUP & ONBOARDING LOGIC -->
+    <script>
+      (function() {
+        const setupWizard = document.getElementById("setupWizard");
+        const mainDashboard = document.getElementById("mainDashboard");
+        const mainBottomDock = document.getElementById("mainBottomDock");
+
+        const isSetupCompleted = localStorage.getItem("hsl_setup_completed") === "true";
+
+        if (isSetupCompleted) {
+          setupWizard.classList.add("hidden");
+          mainDashboard.classList.remove("hidden");
+          mainBottomDock.classList.remove("hidden");
+        } else {
+          setupWizard.classList.remove("hidden");
+          mainDashboard.classList.add("hidden");
+          mainBottomDock.classList.add("hidden");
+        }
+
+        // Setup wizard state
+        let currentStep = 0; // 0 = welcome, 1 = age, 2 = type, 3 = zone, 4 = qr, 5 = install
+        const totalSteps = 5;
+
+        let setupAge = "Adult";
+        let setupType = "single";
+        let setupZone = "AB";
+        let setupQrData = null;
+        let setupInstallChoice = "pwa";
+
+        const welcomeScreen = document.getElementById("welcomeScreen");
+        const wizardSteps = document.getElementById("wizardSteps");
+        const startSetupBtn = document.getElementById("startSetupBtn");
+        const wizardBackBtn = document.getElementById("wizardBackBtn");
+        const wizardNextBtn = document.getElementById("wizardNextBtn");
+        const wizardNextText = document.getElementById("wizardNextText");
+        const stepCounterText = document.getElementById("stepCounterText");
+        const stepCategoryText = document.getElementById("stepCategoryText");
+        const progressFill = document.getElementById("progressFill");
+
+        const stepTitles = [
+          "",
+          "Matkustaja",
+          "Lipputyyppi",
+          "Oletusvyöhyke",
+          "QR-koodi",
+          "Viimeistely"
+        ];
+
+        startSetupBtn.addEventListener("click", () => {
+          welcomeScreen.style.display = "none";
+          wizardSteps.classList.remove("hidden");
+          goToStep(1);
+        });
+
+        function goToStep(step) {
+          currentStep = step;
+          stepCounterText.textContent = `Vaihe ${step} / ${totalSteps}`;
+          stepCategoryText.textContent = stepTitles[step];
+          progressFill.style.width = `${(step / totalSteps) * 100}%`;
+
+          for (let i = 1; i <= totalSteps; i++) {
+            const el = document.getElementById(`step${i}`);
+            if (el) el.classList.toggle("active", i === step);
+          }
+
+          if (step === totalSteps) {
+            wizardNextText.textContent = "Valmis ja tallenna";
+          } else {
+            wizardNextText.textContent = "Seuraava";
+          }
+        }
+
+        // Step 1: Age
+        const optAdult = document.getElementById("optAdult");
+        const optChild = document.getElementById("optChild");
+        optAdult.addEventListener("click", () => {
+          setupAge = "Adult";
+          optAdult.classList.add("selected");
+          optChild.classList.remove("selected");
+        });
+        optChild.addEventListener("click", () => {
+          setupAge = "Child";
+          optChild.classList.add("selected");
+          optAdult.classList.remove("selected");
+        });
+
+        // Step 2: Type
+        const optSingle = document.getElementById("optSingle");
+        const optSeason = document.getElementById("optSeason");
+        optSingle.addEventListener("click", () => {
+          setupType = "single";
+          optSingle.classList.add("selected");
+          optSeason.classList.remove("selected");
+        });
+        optSeason.addEventListener("click", () => {
+          setupType = "season";
+          optSeason.classList.add("selected");
+          optSingle.classList.remove("selected");
+        });
+
+        // Step 3: Zones
+        document.querySelectorAll(".zone-opt-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".zone-opt-btn").forEach(b => b.classList.remove("selected"));
+            btn.classList.add("selected");
+            setupZone = btn.dataset.zone;
+          });
+        });
+
+        // Step 4: Custom QR
+        const wizardDropZone = document.getElementById("wizardDropZone");
+        const wizardFileInput = document.getElementById("wizardFileInput");
+        const wizardQrPreviewBox = document.getElementById("wizardQrPreviewBox");
+        const wizardPreviewImg = document.getElementById("wizardPreviewImg");
+        const wizardClearQrBtn = document.getElementById("wizardClearQrBtn");
+
+        wizardDropZone.addEventListener("click", () => wizardFileInput.click());
+        wizardFileInput.addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              setupQrData = ev.target.result;
+              wizardPreviewImg.src = setupQrData;
+              wizardQrPreviewBox.classList.add("show");
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+        wizardClearQrBtn.addEventListener("click", () => {
+          setupQrData = null;
+          wizardFileInput.value = "";
+          wizardQrPreviewBox.classList.remove("show");
+        });
+
+        // Step 5: Install option
+        const optInstallPwa = document.getElementById("optInstallPwa");
+        const optInstallBrowser = document.getElementById("optInstallBrowser");
+        optInstallPwa.addEventListener("click", () => {
+          setupInstallChoice = "pwa";
+          optInstallPwa.classList.add("selected");
+          optInstallBrowser.classList.remove("selected");
+        });
+        optInstallBrowser.addEventListener("click", () => {
+          setupInstallChoice = "browser";
+          optInstallBrowser.classList.add("selected");
+          optInstallPwa.classList.remove("selected");
+        });
+
+        // Navigation
+        wizardBackBtn.addEventListener("click", () => {
+          if (currentStep > 1) {
+            goToStep(currentStep - 1);
+          } else {
+            wizardSteps.classList.add("hidden");
+            welcomeScreen.style.display = "flex";
+            currentStep = 0;
+          }
+        });
+
+        wizardNextBtn.addEventListener("click", () => {
+          if (currentStep < totalSteps) {
+            goToStep(currentStep + 1);
+          } else {
+            finishSetup();
+          }
+        });
+
+        function finishSetup() {
+          // Save default configured ticket
+          const tickets = [{
+            ageGroup: setupAge,
+            zone: setupZone,
+            type: setupType
+          }];
+          localStorage.setItem("tickets", JSON.stringify(tickets));
+
+          // Save custom QR if uploaded
+          if (setupQrData) {
+            localStorage.setItem("customQr", setupQrData);
+            const qrList = [{ name: "Oma QR (Setup)", data: setupQrData, ts: Date.now() }];
+            localStorage.setItem("customQrList", JSON.stringify(qrList));
+          }
+
+          // Mark setup as completed
+          localStorage.setItem("hsl_setup_completed", "true");
+
+          // Handle install action if user selected PWA
+          if (setupInstallChoice === "pwa") {
+            const installBtn = document.getElementById("installPwaBtn");
+            if (installBtn) {
+              setTimeout(() => installBtn.click(), 400);
+            }
+          }
+
+          // Transition to main dashboard
+          setupWizard.classList.add("hidden");
+          mainDashboard.classList.remove("hidden");
+          mainBottomDock.classList.remove("hidden");
+
+          // Reload state inside app
+          if (window.refreshTicketsFromStorage) {
+            window.refreshTicketsFromStorage();
+          }
+        }
+      })();
+    </script>
+
+    <!-- FIREBASE AND MAIN DASHBOARD LOGIC -->
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
       import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
@@ -1094,19 +1816,26 @@
         document.documentElement.style.setProperty('--accent-glow', hexToRgba(upper, 0.45));
       }
 
-      // Load tickets
       let tickets;
-      try {
-        const parsed = JSON.parse(localStorage.getItem("tickets"));
-        if (!Array.isArray(parsed) || parsed.length === 0) throw new Error();
-        tickets = parsed.map((t) => ({
-          ageGroup: t.ageGroup === "Child" ? "Child" : "Adult",
-          zone: ZONES.includes(t.zone) ? t.zone : "AB",
-          type: t.type === "season" ? "season" : "single"
-        }));
-      } catch {
-        tickets = [{ ageGroup: "Adult", zone: "AB", type: "single" }];
+      function loadTicketsFromStorage() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem("tickets"));
+          if (!Array.isArray(parsed) || parsed.length === 0) throw new Error();
+          tickets = parsed.map((t) => ({
+            ageGroup: t.ageGroup === "Child" ? "Child" : "Adult",
+            zone: ZONES.includes(t.zone) ? t.zone : "AB",
+            type: t.type === "season" ? "season" : "single"
+          }));
+        } catch {
+          tickets = [{ ageGroup: "Adult", zone: "AB", type: "single" }];
+        }
       }
+      loadTicketsFromStorage();
+
+      window.refreshTicketsFromStorage = () => {
+        loadTicketsFromStorage();
+        renderTickets();
+      };
 
       const autoColorBtn = document.getElementById("autoColorBtn");
       const manualColorBtn = document.getElementById("manualColorBtn");
@@ -1274,10 +2003,8 @@
       });
       document.getElementById("resetConfirm").addEventListener("click", () => {
         const platform = localStorage.getItem("platform");
-        const customQr = localStorage.getItem("customQr");
         localStorage.clear();
         if (platform) localStorage.setItem("platform", platform);
-        if (customQr) localStorage.setItem("customQr", customQr);
         if ("caches" in window) {
           caches.keys().then(names => names.forEach(n => caches.delete(n)));
         }
@@ -1300,7 +2027,7 @@
       };
 
       if (isStandalone()) {
-        if (installBtnText) installBtnText.textContent = "Asennettu ✓";
+        if (installBtnText) installBtnText.textContent = "Asennettu";
         if (installPwaBtn) installPwaBtn.style.opacity = "0.75";
       }
 
@@ -1314,7 +2041,7 @@
 
       window.addEventListener("appinstalled", () => {
         deferredPrompt = null;
-        if (installBtnText) installBtnText.textContent = "Asennettu ✓";
+        if (installBtnText) installBtnText.textContent = "Asennettu";
       });
 
       if (installPwaBtn) {
@@ -1328,7 +2055,7 @@
             deferredPrompt.prompt();
             const { outcome } = await deferredPrompt.userChoice;
             if (outcome === "accepted") {
-              if (installBtnText) installBtnText.textContent = "Asennettu ✓";
+              if (installBtnText) installBtnText.textContent = "Asennettu";
             }
             deferredPrompt = null;
             return;
@@ -1340,7 +2067,7 @@
             return;
           }
 
-          alert("Asenna avaamalla selaimen valikko (⋮ tai Jaa) ja valitsemalla 'Lisää aloitusnäyttöön' tai 'Asenna sovellus'.");
+          alert("Asenna avaamalla selaimen valikko ja valitsemalla 'Lisää aloitusnäyttöön' tai 'Asenna sovellus'.");
         });
       }
 
@@ -1353,7 +2080,6 @@
         });
       }
 
-      // Render Tickets
       function renderTickets() {
         ticketList.innerHTML = "";
 
