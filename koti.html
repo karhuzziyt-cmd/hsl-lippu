@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0">
+    <title>HSL - Koti</title>
+
+    <link rel="manifest" href="js/manifest.json">
+    <meta name="theme-color" content="#ffffff">
+
+    <!-- PWA Android -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="HSL Lippu">
+
+    <!-- PWA iOS -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="HSL Lippu">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/icon-180.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="images/icon-180.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="images/icon-120.png">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="64x64" href="images/favicon-64.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="images/icon-512.png">
+
+    <!-- Fonts (sama lähde kuin ticket.html ostohistoriassa) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/ticket.css">
+
+    <style>
+        /* ============ GOTHAM ROUNDED FONT ============ */
+        @font-face {
+            font-family: 'Gotham Rounded';
+            src: url('fonts/gothamrnd_medium.otf') format('opentype'),
+                 url('https://lippuinen2026.vercel.app/fonts/gothamrnd_medium.otf') format('opentype');
+            font-weight: 400 700;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        body, html, * {
+            font-family: 'Gotham Rounded', 'Plus Jakarta Sans', sans-serif !important;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: #ffffff;
+            color: #111827;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body.platform-android .koti-page-header {
+            padding-top: max(16px, env(safe-area-inset-top, 16px));
+        }
+
+        body.platform-android .bottom-nav {
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            background: #fff;
+        }
+
+        /* Container */
+        .koti-scroll-area {
+            padding: 16px 20px calc(80px + env(safe-area-inset-bottom, 0px)) 20px;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        /* Profile Header */
+        .koti-page-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            padding-top: max(14px, env(safe-area-inset-top, 14px));
+            margin-bottom: 18px;
+        }
+
+        .koti-greeting-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .koti-greeting {
+            font-size: 27px;
+            font-weight: 700;
+            color: #111827;
+            margin: 0;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+        }
+
+        .koti-username {
+            font-size: 19px;
+            font-weight: 400;
+            color: #4b5563;
+            margin: 0;
+            letter-spacing: -0.01em;
+        }
+
+        .koti-pfp-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+        }
+
+        .koti-pfp-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .koti-divider {
+            border: 0;
+            border-top: 1px solid #f0f0f2;
+            margin: 0 0 16px 0;
+        }
+
+        /* Disruptions / Häiriöt ja muutokset Row */
+        .koti-disruptions-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            user-select: none;
+        }
+
+        .koti-disruptions-row:active {
+            opacity: 0.7;
+        }
+
+        .koti-disruptions-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .koti-warning-icon {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .koti-disruptions-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: #111827;
+            margin: 0;
+            letter-spacing: -0.01em;
+        }
+
+        .koti-chevron-icon {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+            display: block;
+            color: #007ac9;
+        }
+
+        /* News Cards */
+        .koti-news-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin-top: 8px;
+        }
+
+        .koti-news-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            transition: transform 0.15s ease;
+        }
+
+        .koti-news-card:active {
+            transform: scale(0.99);
+        }
+
+        .koti-news-img-wrap {
+            width: 100%;
+            height: 195px;
+            background: #e5e7eb;
+            overflow: hidden;
+        }
+
+        .koti-news-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .koti-news-body {
+            padding: 16px 18px 18px 18px;
+        }
+
+        .koti-news-title-line {
+            font-size: 17.5px;
+            line-height: 1.35;
+            color: #111827;
+            margin: 0 0 12px 0;
+            letter-spacing: -0.01em;
+        }
+
+        .koti-news-category {
+            color: #6b7280;
+            font-weight: 400;
+        }
+
+        .koti-news-separator {
+            color: #9ca3af;
+            font-weight: 300;
+            margin: 0 4px;
+        }
+
+        .koti-news-headline {
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .koti-news-date {
+            font-size: 13.5px;
+            color: #6b7280;
+            margin: 0;
+            font-weight: 400;
+        }
+
+        /* Bottom nav active state for KOTI */
+        .bottom-nav .nav-item .koti-nav-active {
+            color: #007ac9 !important;
+            font-weight: 700 !important;
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+      (function() {
+        const platform = localStorage.getItem("platform");
+        if (platform === "android") {
+          document.body.classList.add("platform-android");
+        } else if (platform === "ios") {
+          document.body.classList.add("platform-ios");
+        }
+      })();
+    </script>
+
+    <main class="koti-scroll-area">
+      <!-- Greeting and Profile Header -->
+      <header class="koti-page-header">
+        <div class="koti-greeting-wrap">
+          <h1 class="koti-greeting" id="greetingText">Hyvää päivää!</h1>
+          <p class="koti-username">Onni</p>
+        </div>
+        <button type="button" class="koti-pfp-btn" aria-label="Profiili">
+          <img src="/images/pfp.png" class="koti-pfp-img" alt="Profiili" onerror="this.onerror=null; this.src='images/child.svg';">
+        </button>
+      </header>
+
+      <hr class="koti-divider">
+
+      <!-- Disruptions Row -->
+      <div class="koti-disruptions-row" role="button" tabindex="0">
+        <div class="koti-disruptions-left">
+          <img src="/images/warning.png" class="koti-warning-icon" alt="Häiriöt ja muutokset" onerror="this.onerror=null; this.src='images/info.svg';">
+          <h2 class="koti-disruptions-title">Häiriöt ja muutokset</h2>
+        </div>
+        <img src="images/caret.svg" class="koti-chevron-icon" alt="">
+      </div>
+
+      <hr class="koti-divider" style="margin-top: 14px; margin-bottom: 20px;">
+
+      <!-- News Cards -->
+      <section class="koti-news-list">
+        <!-- News Card 1: Metro -->
+        <article class="koti-news-card">
+          <div class="koti-news-img-wrap">
+            <img src="/images/metrouutinen.png" class="koti-news-img" alt="Kampin uusi metroaseman sisäänkäynti" onerror="this.onerror=null; this.src='images/single.svg';">
+          </div>
+          <div class="koti-news-body">
+            <p class="koti-news-title-line">
+              <span class="koti-news-category">Liikenne</span>
+              <span class="koti-news-separator">|</span>
+              <span class="koti-news-headline">Kampin uusi metroaseman sisäänkäynti avautuu 12.10. - vaihtaminen help...</span>
+            </p>
+            <p class="koti-news-date">16.9.2026</p>
+          </div>
+        </article>
+
+        <!-- News Card 2: Bussi -->
+        <article class="koti-news-card">
+          <div class="koti-news-img-wrap">
+            <img src="/images/bussihaikka.png" class="koti-news-img" alt="Bussiliikenteen muutokset" onerror="this.onerror=null; this.src='images/single.svg';">
+          </div>
+          <div class="koti-news-body">
+            <p class="koti-news-title-line">
+              <span class="koti-news-category">Liikenne</span>
+              <span class="koti-news-separator">|</span>
+              <span class="koti-news-headline">Bussiliikenteessä poikkeusreittejä ja muutoksia syysliikenteessä</span>
+            </p>
+            <p class="koti-news-date">14.9.2026</p>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar (Identtinen ticket.html:n kanssa, LIPUT vie takaisin ticket.html:ään) -->
+    <div class="bottom-nav">
+      <div class="nav-item">
+        <span class="nav-icon koti"></span>
+        <p class="liput-nav koti-nav-active">KOTI</p>
+      </div>
+      <div class="nav-item" onclick="window.location.href='ticket.html'" style="cursor: pointer;">
+        <span class="nav-icon liput"></span>
+        <p>LIPUT</p>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon reittiopas"></span>
+        <p>REITTIOPAS</p>
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon lisaa"></span>
+        <p>LISÄÄ</p>
+      </div>
+    </div>
+
+    <script>
+      // Kellonajan mukainen tervehdys:
+      // Hyvää huomenta (05:00 - 09:59)
+      // Hyvää päivää (10:00 - 13:59)
+      // Hyvää iltapäivää (14:00 - 17:59)
+      // Hyvää iltaa (18:00 - 04:59)
+      function updateGreeting() {
+        const hour = new Date().getHours();
+        let greeting = "Hyvää päivää!";
+        if (hour >= 5 && hour < 10) {
+          greeting = "Hyvää huomenta!";
+        } else if (hour >= 10 && hour < 14) {
+          greeting = "Hyvää päivää!";
+        } else if (hour >= 14 && hour < 18) {
+          greeting = "Hyvää iltapäivää!";
+        } else {
+          greeting = "Hyvää iltaa!";
+        }
+
+        const greetingEl = document.getElementById("greetingText");
+        if (greetingEl) {
+          greetingEl.textContent = greeting;
+        }
+      }
+
+      updateGreeting();
+    </script>
+</body>
+</html>
