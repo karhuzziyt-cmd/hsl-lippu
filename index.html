@@ -3,10 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1.0">
-    <title>HSL Lippu</title>
-    <meta name="description" content="HSL Lippu - ">
-    <meta property="og:title" content="HSL Lippu">
-    <meta property="og:description" content="HSL Lippu - ">
+    <title>LiputHSL - Dashboard</title>
+    <meta name="description" content="LiputHSL autenttinen hsl mobiililippu experience ilmaiseksi ">
+    <meta property="og:title" content="LiputHSL autenttinen hsl mobiililippu experience ilmaiseksi">
+    <meta property="og:description" content="LiputHSL autenttinen hsl mobiililippu experience ilmaiseksi ">
 
     <link rel="manifest" href="/js/manifest.json">
     <meta name="theme-color" content="#ffffff">
@@ -1267,18 +1267,18 @@
                 <div class="wizard-card">
                     <div class="wizard-step-badge">1. Asetus</div>
                     <h2 class="wizard-question">Valitse Koti-valikon nimi</h2>
-                    <p class="wizard-subtitle">Nimi näkyy sovelluksen Koti-näkymässä tervehdyksen yhteydessä (oletus: Onni).</p>
+                    <p class="wizard-subtitle">Nimi näkyy sovelluksen Koti-näkymässä tervehdyksen yhteydessä (oletus: Tony Montana).</p>
 
                     <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 6px;">
                         <input 
                             type="text" 
                             id="wizardNameInput" 
-                            placeholder="Onni" 
-                            value="Onni" 
+                            placeholder="Tony Montana" 
+                            value="Tony Montana" 
                             maxlength="30"
                             style="width: 100%; height: 48px; background: rgba(0, 0, 0, 0.4); border: 1.5px solid var(--border-glass); border-radius: var(--radius-btn); color: #fff; font-family: inherit; font-size: 15px; font-weight: 700; padding: 0 16px; outline: none; transition: border-color 0.2s;"
                         >
-                        <span style="font-size: 11px; color: var(--text-muted);">Voit vaihtaa nimen myöhemmin myös hallintapaneelista.</span>
+                        <span style="font-size: 11px; color: var(--text-muted);">On suositeltavaa lisätä edes jonkinlainen oma nimi, nimeä voi myöhemmin muokata dashboardista.</span>
                     </div>
                 </div>
             </div>
@@ -1326,7 +1326,7 @@
                         </button>
                         <button type="button" class="wizard-option-btn" data-value="season" id="optSeason">
                             <div>
-                                <span class="opt-title">Kausilippu</span>
+                                <span class="opt-title">Kausilippu SUOSITELTU</span>
                                 <span class="opt-desc">Jatkuva kausilippunäkymä matkoillesi</span>
                             </div>
                             <div class="opt-indicator"></div>
@@ -1396,7 +1396,7 @@
                     <div class="wizard-options-list">
                         <button type="button" class="wizard-option-btn selected" data-install="pwa" id="optInstallPwa">
                             <div>
-                                <span class="opt-title">Asenna sovelluksena</span>
+                                <span class="opt-title">Asenna sovelluksena SUOSITELTU</span>
                                 <span class="opt-desc">asenna sovellus kotinäytölle WebAppina</span>
                             </div>
                             <div class="opt-indicator"></div>
@@ -1440,7 +1440,7 @@
                 <div class="nav-brand">
                     <div class="brand-badge">LH</div>
                     <div class="brand-info">
-                        <span class="brand-name">HSL Lippu</span>
+                        <span class="brand-name">LiputHSL</span>
                         <span class="brand-sub">Simulaattori lippu</span>
                     </div>
                 </div>
@@ -1495,7 +1495,7 @@
 
                 <div class="color-mode-toggle">
                     <button type="button" id="autoColorBtn" class="mode-btn active-auto">Autoväri</button>
-                    <button type="button" id="manualColorBtn" class="mode-btn">Manuaali</button>
+                    <button type="button" id="manualColorBtn" class="mode-btn">Valitse</button>
                 </div>
 
                 <div class="color-options" id="colorOptions">
@@ -1531,12 +1531,12 @@
                     <span id="userNameStatus" class="color-status status-updated">Tallennettu</span>
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 8px;">
-                    <span style="font-size: 12px; color: var(--text-dim);">Muokkaa Koti-näkymässä tervehdyksen alla näkyvää nimeä (oletus: Onni):</span>
+                    <span style="font-size: 12px; color: var(--text-dim);">Muokkaa Koti-näkymässä tervehdyksen alla näkyvää nimeä (oletus: Tony Montana):</span>
                     <div style="display: flex; gap: 8px; align-items: center;">
                         <input 
                             type="text" 
                             id="kotiNameInput" 
-                            placeholder="Onni" 
+                            placeholder="Tony Montana" 
                             maxlength="30"
                             style="flex: 1; height: 42px; background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border-glass); border-radius: var(--radius-btn); color: #fff; font-family: inherit; font-size: 14px; font-weight: 700; padding: 0 14px; outline: none; transition: border-color 0.2s;"
                         >
@@ -1556,7 +1556,7 @@
                         <rect x="14" y="14" width="7" height="7"/>
                         <rect x="3" y="14" width="7" height="7"/>
                     </svg>
-                    <span>QR-työkalu</span>
+                    <span>Vaihda lipun QR koodi</span>
                 </a>
                 <a class="action-row-btn admin" href="admin.html">
                     <svg style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -1569,7 +1569,7 @@
                     <svg style="width: 14px; height: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                     </svg>
-                    <span>Reset the app</span>
+                    <span>Nollaa sovellus</span>
                 </button>
             </div>
         </main>
