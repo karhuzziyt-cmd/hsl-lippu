@@ -550,7 +550,7 @@
       <!-- Greeting and Profile Header -->
       <header class="koti-page-header">
         <div class="koti-greeting-wrap">
-          <h1 class="koti-greeting" id="greetingText">Hyvää päivää!</h1>
+          <h1 class="koti-greeting" id="greetingText">Hei!</h1>
           <p class="koti-username" id="kotiUsernameText">Onni</p>
         </div>
         <button type="button" class="koti-pfp-btn" aria-label="Profiili">
@@ -727,11 +727,11 @@
 
       function updateGreeting() {
         const hour = new Date().getHours();
-        let greeting = "Hyvää päivää!";
+        let greeting = "Hei!";
         if (hour >= 5 && hour < 10) {
           greeting = "Hyvää huomenta!";
         } else if (hour >= 10 && hour < 14) {
-          greeting = "Hyvää päivää!";
+          greeting = "Hei!";
         } else if (hour >= 14 && hour < 18) {
           greeting = "Hyvää iltapäivää!";
         } else {
