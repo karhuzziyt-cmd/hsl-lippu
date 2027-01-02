@@ -528,6 +528,103 @@
             flex-shrink: 0;
             margin: 0 1px;
         }
+
+        /* ============ HUOLTOKATKO OVERLAY ============ */
+        #maintenanceOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999999;
+            background: #f4f4f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            color: #111827;
+            font-family: 'Gotham Rounded', 'Plus Jakarta Sans', sans-serif !important;
+            text-align: center;
+        }
+        #maintenanceOverlay * {
+            box-sizing: border-box;
+            font-family: 'Gotham Rounded', 'Plus Jakarta Sans', sans-serif !important;
+        }
+        #maintenanceOverlay.maint-hidden {
+            display: none !important;
+        }
+        .maint-card {
+            width: 100%;
+            max-width: 360px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            padding: 30px 22px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .maint-icon-wrap {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .maint-icon-wrap svg {
+            width: 26px;
+            height: 26px;
+        }
+        .maint-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #111827;
+            margin: 0;
+            letter-spacing: -0.02em;
+        }
+        .maint-desc {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #4b5563;
+            margin: 0;
+        }
+        .maint-countdown-box {
+            width: 100%;
+            margin-top: 6px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .maint-countdown-box.maint-hidden {
+            display: none !important;
+        }
+        .maint-countdown-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #b91c1c;
+        }
+        .maint-countdown-value {
+            font-family: 'JetBrains Mono', monospace !important;
+            font-size: 25px;
+            font-weight: 800;
+            color: #111827;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.03em;
+        }
+        .maint-countdown-end {
+            font-size: 12.5px;
+            color: #6b7280;
+            font-weight: 500;
+        }
     </style>
 </head>
 
@@ -1367,6 +1464,126 @@
       }, (error) => {
         console.error("Firebase uutiset error:", error);
       });
+
+      // Huoltokatko (realtime maintenance mode + optional duration)
+      const maintenanceRef = ref(db, 'huoltotila');
+      const maintenanceDurationRef = ref(db, 'huoltotilaKesto');
+      const maintOverlay = document.getElementById('maintenanceOverlay');
+      const maintCountdownBox = document.getElementById('maintCountdownBox');
+      const maintCountdownValue = document.getElementById('maintCountdownValue');
+      const maintCountdownEnd = document.getElementById('maintCountdownEnd');
+
+      let maintActiveFlag = false;
+      let maintEndsAt = null;
+      let maintTimerId = null;
+      let maintPrevOverflow = null;
+
+      function formatMaintRemaining(ms) {
+        const totalSec = Math.max(0, Math.ceil(ms / 1000));
+        const days = Math.floor(totalSec / 86400);
+        const hrs = Math.floor((totalSec % 86400) / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        const hms = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        return days > 0 ? `${days} pv ${hms}` : hms;
+      }
+
+      function formatMaintEndClock(ts) {
+        const end = new Date(ts);
+        const now = new Date();
+        const hh = String(end.getHours()).padStart(2, '0');
+        const mm = String(end.getMinutes()).padStart(2, '0');
+        const sameDay =
+          end.getFullYear() === now.getFullYear() &&
+          end.getMonth() === now.getMonth() &&
+          end.getDate() === now.getDate();
+        return sameDay
+          ? `Päättyy klo ${hh}:${mm}`
+          : `Päättyy ${end.getDate()}.${end.getMonth() + 1}. klo ${hh}:${mm}`;
+      }
+
+      function updateMaintenanceOverlay() {
+        if (!maintOverlay) return;
+        const hasEnd = typeof maintEndsAt === 'number' && Number.isFinite(maintEndsAt);
+        const isExpired = hasEnd && Date.now() >= maintEndsAt;
+        const shouldShow = maintActiveFlag && !isExpired;
+
+        if (shouldShow) {
+          if (maintPrevOverflow === null) {
+            maintPrevOverflow = document.body.style.overflow;
+            document.body.style.overflow = 'hidden';
+          }
+          maintOverlay.classList.remove('maint-hidden');
+
+          if (hasEnd && maintCountdownBox && maintCountdownValue && maintCountdownEnd) {
+            maintCountdownBox.classList.remove('maint-hidden');
+            maintCountdownValue.textContent = formatMaintRemaining(maintEndsAt - Date.now());
+            maintCountdownEnd.textContent = formatMaintEndClock(maintEndsAt);
+          } else if (maintCountdownBox) {
+            maintCountdownBox.classList.add('maint-hidden');
+          }
+        } else {
+          maintOverlay.classList.add('maint-hidden');
+          if (maintPrevOverflow !== null) {
+            document.body.style.overflow = maintPrevOverflow;
+            maintPrevOverflow = null;
+          }
+          if (maintTimerId) {
+            clearInterval(maintTimerId);
+            maintTimerId = null;
+          }
+        }
+      }
+
+      function syncMaintenanceTimer() {
+        if (maintTimerId) {
+          clearInterval(maintTimerId);
+          maintTimerId = null;
+        }
+        updateMaintenanceOverlay();
+        if (maintActiveFlag && typeof maintEndsAt === 'number' && Date.now() < maintEndsAt) {
+          maintTimerId = setInterval(updateMaintenanceOverlay, 1000);
+        }
+      }
+
+      onValue(maintenanceRef, (snapshot) => {
+        const val = snapshot.val();
+        maintActiveFlag = val === true || (Boolean(val) && typeof val === 'object' && val.active === true);
+        if (val && typeof val === 'object' && typeof val.endsAt === 'number') {
+          maintEndsAt = val.endsAt;
+        } else if (!maintActiveFlag) {
+          maintEndsAt = null;
+        }
+        syncMaintenanceTimer();
+      });
+
+      onValue(maintenanceDurationRef, (snapshot) => {
+        const val = snapshot.val();
+        if (val && typeof val === 'object' && typeof val.endsAt === 'number') {
+          maintEndsAt = val.endsAt;
+        } else {
+          maintEndsAt = null;
+        }
+        syncMaintenanceTimer();
+      });
     </script>
+
+    <!-- Huoltokatko Overlay -->
+    <div id="maintenanceOverlay" class="maint-hidden" role="dialog" aria-modal="true" aria-labelledby="maintTitle">
+      <div class="maint-card">
+        <div class="maint-icon-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+        </div>
+        <h2 id="maintTitle" class="maint-title">Huoltokatko</h2>
+        <p class="maint-desc">Palvelussa on käynnissä huoltokatko. Yritä hetken kuluttua uudelleen.</p>
+        <div id="maintCountdownBox" class="maint-countdown-box maint-hidden">
+          <span class="maint-countdown-label">Arvioitu aika jäljellä</span>
+          <span id="maintCountdownValue" class="maint-countdown-value">00:00:00</span>
+          <span id="maintCountdownEnd" class="maint-countdown-end"></span>
+        </div>
+      </div>
+    </div>
 </body>
 </html>
